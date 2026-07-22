@@ -1,11 +1,12 @@
-using ProjectCore.Domain.Entities;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.ValueObjects.Role;
 
 namespace ProjectCore.Domain.Entities
 {
 
-    public class Role : DomainEntity<Guid>
+    public class Role : DomainEntity<Guid>, ITenantScoped
     {
+        public Guid TenantId { get; private set; }
         public RoleName Name { get; private set; }
         public string? Description { get; private set; }
 
@@ -14,16 +15,23 @@ namespace ProjectCore.Domain.Entities
 
         protected Role() { }
 
-        public Role(Guid id, RoleName name, Guid createdBy)
+        public Role(Guid id, Guid tenantId, RoleName name, Guid createdBy)
             : base(id, createdBy)
         {
+            TenantId = tenantId;
             Name = name ?? throw new ArgumentNullException(nameof(name));
         }
-        public Role(Guid id, RoleName name, string? description, Guid createdBy)
+        public Role(Guid id, Guid tenantId, RoleName name, string? description, Guid createdBy)
        : base(id, createdBy)
         {
+            TenantId = tenantId;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             Description = description;
+        }
+
+        internal Role(Guid id, RoleName name, string? description, Guid createdBy)
+            : this(id, default, name, description, createdBy)
+        {
         }
 
         public void UpdateDetails(string? name, string? description, Guid updatedBy)
@@ -42,7 +50,7 @@ namespace ProjectCore.Domain.Entities
             if (_rolePermissions.Any(x => x.PermissionId == permissionId))
                 return;
 
-            _rolePermissions.Add(new RolePermission(Id, permissionId, createdBy));
+            _rolePermissions.Add(new RolePermission(Id, TenantId, permissionId, createdBy));
         }
 
         public void RemovePermission(Guid permissionId)
@@ -54,4 +62,3 @@ namespace ProjectCore.Domain.Entities
     }
 
 }
-

@@ -41,6 +41,7 @@ public sealed class CreateUserHandler : IRequestHandler<CreateUserCommand, Guid>
 
         var user = new User(
             Guid.NewGuid(),
+            command.TenantId,
             new UserName(command.UserName),
             new Email(command.Email),
             passwordHash,
@@ -50,8 +51,8 @@ public sealed class CreateUserHandler : IRequestHandler<CreateUserCommand, Guid>
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(LogEvents.UserCreated,
-            "User created. UserId={UserId} UserName={UserName} Email={Email} CreatedBy={CreatedBy}",
-            user.Id, command.UserName, command.Email, command.CreatedBy);
+            "User created. UserId={UserId} UserName={UserName} Email={Email} CreatedBy={CreatedBy} TenantId={TenantId}",
+            user.Id, command.UserName, command.Email, command.CreatedBy, command.TenantId);
 
         return user.Id;
     }

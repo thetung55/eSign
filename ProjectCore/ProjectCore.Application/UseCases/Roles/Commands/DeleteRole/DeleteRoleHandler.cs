@@ -29,12 +29,13 @@ public sealed class DeleteRoleHandler : IRequestHandler<DeleteRoleCommand, Unit>
             ?? throw new RoleNotFoundException(command.Id);
 
         var roleName = role.Name.Value;
-        _roleRepository.Remove(role);
+        role.MarkDeleted(command.DeletedBy);
+        _roleRepository.Update(role);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(LogEvents.RoleDeleted,
-            "Role deleted. RoleId={RoleId} RoleName={RoleName}",
-            command.Id, roleName);
+            "Role deleted. RoleId={RoleId} RoleName={RoleName} DeletedBy={DeletedBy}",
+            command.Id, roleName, command.DeletedBy);
 
         return Unit.Value;
     }

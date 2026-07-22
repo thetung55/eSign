@@ -36,7 +36,7 @@ public sealed class SyncPermissionsHandler : IRequestHandler<SyncPermissionsComm
             if (await _repository.ExistsAsync(p.Module, p.Action, cancellationToken))
                 continue;
 
-            var permission = new Permission(Guid.NewGuid(), p.Module, p.Action, command.IssuedByUserId);
+            var permission = new Permission(Guid.NewGuid(), default, p.Module, p.Action, command.IssuedByUserId);
             await _repository.AddAsync(permission, cancellationToken);
             newCount++;
         }

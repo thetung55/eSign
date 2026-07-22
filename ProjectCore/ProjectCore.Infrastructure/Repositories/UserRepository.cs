@@ -21,40 +21,28 @@ namespace ProjectCore.Infrastructure.Repositories
             _context = context;
         }
 
-        public async Task<User?> GetByIdAsync(
-            Guid userId,
-            CancellationToken cancellationToken)
+        public async Task<User?> GetByIdAsync(Guid userId, CancellationToken cancellationToken)
         {
             return await _context.Users
                 .Include(x => x.UserRoles)
                 .FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
         }
 
-        public async Task<User?> GetByUserNameAsync(
-            UserName userName,
-            CancellationToken cancellationToken)
+        public async Task<User?> GetByUserNameAsync(UserName userName, CancellationToken cancellationToken)
         {
             return await _context.Users
                 .Include(x => x.UserRoles)
-                .FirstOrDefaultAsync(
-                    x => x.UserName.Value == userName.Value,
-                    cancellationToken);
+                .FirstOrDefaultAsync(x => x.UserName.Value == userName.Value, cancellationToken);
         }
 
-        public async Task<User?> GetByEmailAsync(
-            Email email,
-            CancellationToken cancellationToken)
+        public async Task<User?> GetByEmailAsync(Email email, CancellationToken cancellationToken)
         {
             return await _context.Users
                 .Include(x => x.UserRoles)
-                .FirstOrDefaultAsync(
-                    x => x.Email.Value == email.Value,
-                    cancellationToken);
+                .FirstOrDefaultAsync(x => x.Email.Value == email.Value, cancellationToken);
         }
 
-        public async Task AddAsync(
-            User user,
-            CancellationToken cancellationToken)
+        public async Task AddAsync(User user, CancellationToken cancellationToken)
         {
             await _context.Users.AddAsync(user, cancellationToken);
         }
@@ -66,7 +54,8 @@ namespace ProjectCore.Infrastructure.Repositories
 
         public void Remove(User user)
         {
-            _context.Users.Remove(user);
+            user.MarkDeleted(Guid.Empty);
+            _context.Users.Update(user);
         }
 
         public Task<User?> GetByUserNameOrEmailAsync(string userNameOrEmail, CancellationToken cancellationToken = default)
@@ -94,9 +83,7 @@ namespace ProjectCore.Infrastructure.Repositories
                 .ToListAsync(cancellationToken);
         }
 
-        public async Task<(IEnumerable<User> Data, int TotalCount)> GetDataAsync(
-     UserSearch search,
-     CancellationToken cancellationToken = default)
+        public async Task<(IEnumerable<User> Data, int TotalCount)> GetDataAsync(UserSearch search, CancellationToken cancellationToken = default)
         {
             IQueryable<User> query = _context.Users
                 .Include(x => x.UserRoles)
@@ -104,25 +91,20 @@ namespace ProjectCore.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(search.UserName))
             {
-                query = query.Where(x =>
-                    x.UserName.Value.Contains(search.UserName));
+                query = query.Where(x => x.UserName.Value.Contains(search.UserName));
             }
 
             if (!string.IsNullOrWhiteSpace(search.Email))
             {
-                query = query.Where(x =>
-                    x.Email.Value.Contains(search.Email));
+                query = query.Where(x => x.Email.Value.Contains(search.Email));
             }
 
             if (!string.IsNullOrWhiteSpace(search.FullName))
             {
-                query = query.Where(x =>
-                    x.FullName != null &&
-                    x.FullName.Value.Contains(search.FullName));
+                query = query.Where(x => x.FullName != null && x.FullName.Value.Contains(search.FullName));
             }
 
-            if (!string.IsNullOrWhiteSpace(search.Gender) &&
-                Enum.TryParse<Gender>(search.Gender, true, out var gender))
+            if (!string.IsNullOrWhiteSpace(search.Gender) && Enum.TryParse<Gender>(search.Gender, true, out var gender))
             {
                 query = query.Where(x => x.Gender == gender);
             }
@@ -136,8 +118,7 @@ namespace ProjectCore.Infrastructure.Repositories
 
             if (search.RoleId.HasValue)
             {
-                query = query.Where(x =>
-                    x.UserRoles.Any(ur => ur.RoleId == search.RoleId));
+                query = query.Where(x => x.UserRoles.Any(ur => ur.RoleId == search.RoleId));
             }
 
             query = ApplySorting(query, search);
@@ -146,18 +127,13 @@ namespace ProjectCore.Infrastructure.Repositories
 
             int skip = (search.Page - 1) * search.PageSize;
 
-            query = query
-                .Skip(skip)
-                .Take(search.PageSize);
+            query = query.Skip(skip).Take(search.PageSize);
 
             var data = await query.ToListAsync(cancellationToken);
             return (data, totalCount);
         }
 
-
-        private static IQueryable<User> ApplySorting(
-    IQueryable<User> query,
-    SearchBase search)
+        private static IQueryable<User> ApplySorting(IQueryable<User> query, SearchBase search)
         {
             if (string.IsNullOrWhiteSpace(search.SortBy))
                 return query.OrderBy(x => x.UserName.Value);
@@ -166,22 +142,10 @@ namespace ProjectCore.Infrastructure.Repositories
 
             return search.SortBy switch
             {
-                "UserName" =>
-                    desc ? query.OrderByDescending(x => x.UserName.Value)
-                         : query.OrderBy(x => x.UserName.Value),
-
-                "Email" =>
-                    desc ? query.OrderByDescending(x => x.Email.Value)
-                         : query.OrderBy(x => x.Email.Value),
-
-                "FullName" =>
-                    desc ? query.OrderByDescending(x => x.FullName!.Value)
-                         : query.OrderBy(x => x.FullName!.Value),
-
-                "Gender" =>
-                    desc ? query.OrderByDescending(x => x.Gender)
-                         : query.OrderBy(x => x.Gender),
-
+                "UserName" => desc ? query.OrderByDescending(x => x.UserName.Value) : query.OrderBy(x => x.UserName.Value),
+                "Email" => desc ? query.OrderByDescending(x => x.Email.Value) : query.OrderBy(x => x.Email.Value),
+                "FullName" => desc ? query.OrderByDescending(x => x.FullName!.Value) : query.OrderBy(x => x.FullName!.Value),
+                "Gender" => desc ? query.OrderByDescending(x => x.Gender) : query.OrderBy(x => x.Gender),
                 _ => query.OrderBy(x => x.UserName.Value)
             };
         }

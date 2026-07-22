@@ -4,6 +4,7 @@ namespace ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
 
 public sealed class UpdateUserCommand : IRequest<Unit>
 {
+    public Guid TenantId { get; init; }
     public Guid Id { get; init; }
     public string? FullName { get; init; }
     public string? PhoneNumber { get; init; }

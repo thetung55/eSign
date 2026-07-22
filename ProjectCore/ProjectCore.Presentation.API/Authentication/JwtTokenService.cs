@@ -18,6 +18,7 @@ public sealed class JwtTokenService : IJwtTokenService
 
     public string GenerateAccessToken(
         Guid userId,
+        Guid tenantId,
         string userName,
         string email,
         IReadOnlyList<string> permissions)
@@ -29,7 +30,8 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             new(ClaimTypes.NameIdentifier, userId.ToString()),
             new(ClaimTypes.Name, userName),
-            new(ClaimTypes.Email, email)
+            new(ClaimTypes.Email, email),
+            new("tenant_id", tenantId.ToString())
         };
 
         foreach (var permission in permissions)
@@ -63,7 +65,7 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             ValidateIssuer = true,
             ValidateAudience = true,
-            ValidateLifetime = false, // allow expired tokens
+            ValidateLifetime = false,
             ValidateIssuerSigningKey = true,
             ValidIssuer = _settings.Issuer,
             ValidAudience = _settings.Audience,

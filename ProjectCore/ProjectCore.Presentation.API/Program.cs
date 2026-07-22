@@ -177,8 +177,10 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 
 // ========== API-specific services ==========
+builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IPermissionScanner, ApiPermissionScanner>();
+builder.Services.AddScoped<ProjectCore.Domain.Abstractions.ICurrentTenant, CurrentTenantAccessor>();
 
 var app = builder.Build();
 

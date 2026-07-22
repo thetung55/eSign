@@ -44,6 +44,7 @@ public sealed class CreateRoleHandler : IRequestHandler<CreateRoleCommand, Guid>
 
         var role = new Role(
             Guid.NewGuid(),
+            command.TenantId,
             new RoleName(command.RoleName),
             command.Description,
             command.CreatedBy);
@@ -55,8 +56,8 @@ public sealed class CreateRoleHandler : IRequestHandler<CreateRoleCommand, Guid>
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(LogEvents.RoleCreated,
-            "Role created. RoleId={RoleId} RoleName={RoleName} PermissionCount={PermissionCount} CreatedBy={CreatedBy}",
-            role.Id, command.RoleName, command.PermissionIds.Count, command.CreatedBy);
+            "Role created. RoleId={RoleId} RoleName={RoleName} PermissionCount={PermissionCount} CreatedBy={CreatedBy} TenantId={TenantId}",
+            role.Id, command.RoleName, command.PermissionIds.Count, command.CreatedBy, command.TenantId);
 
         return role.Id;
     }

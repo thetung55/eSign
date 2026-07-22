@@ -45,12 +45,13 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginUs
         var permissionList = permissions.Select(p => p.ToString()).ToList();
 
         _logger.LogInformation(LogEvents.AuthLoginSuccess,
-            "Login successful. UserId={UserId} UserName={UserName} PermissionCount={PermissionCount}",
-            user.Id, user.UserName, permissionList.Count);
+            "Login successful. UserId={UserId} UserName={UserName} PermissionCount={PermissionCount} TenantId={TenantId}",
+            user.Id, user.UserName, permissionList.Count, user.TenantId);
 
         return new LoginUserResult
         {
             UserId      = user.Id,
+            TenantId    = user.TenantId,
             UserName    = user.UserName.ToString(),
             Email       = user.Email.ToString(),
             Permissions = permissionList

@@ -43,4 +43,3 @@ namespace ProjectCore.Infrastructure.Repositories
         }
     }
 }
-

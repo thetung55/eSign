@@ -19,9 +19,6 @@ public class AuthController : ControllerBase
     private readonly IJwtTokenService _jwtTokenService;
     private readonly ILogger<AuthController> _logger;
 
-    // In-memory refresh token store.
-    // TODO: replace with a persistent store (DB / Redis) before production
-    //       to survive restarts and support horizontal scaling.
     private static readonly ConcurrentDictionary<string, RefreshTokenEntry> _refreshTokens = new();
 
     public AuthController(IMediator mediator, IJwtTokenService jwtTokenService, ILogger<AuthController> logger)
@@ -31,7 +28,6 @@ public class AuthController : ControllerBase
         _logger = logger;
     }
 
-    /// <summary>Login and receive JWT access + refresh tokens.</summary>
     [HttpPost("login")]
     public async Task<IActionResult> Login(
         [FromBody] LoginRequest request,
@@ -44,12 +40,13 @@ public class AuthController : ControllerBase
         }, cancellationToken);
 
         var accessToken  = _jwtTokenService.GenerateAccessToken(
-            result.UserId, result.UserName, result.Email, result.Permissions);
+            result.UserId, result.TenantId, result.UserName, result.Email, result.Permissions);
         var refreshToken = _jwtTokenService.GenerateRefreshToken();
 
         _refreshTokens[refreshToken] = new RefreshTokenEntry
         {
             UserId      = result.UserId,
+            TenantId    = result.TenantId,
             UserName    = result.UserName,
             Email       = result.Email,
             Permissions = result.Permissions,
@@ -57,8 +54,8 @@ public class AuthController : ControllerBase
         };
 
         _logger.LogInformation(LogEvents.AuthLoginSuccess,
-            "Token issued. UserId={UserId} UserName={UserName}",
-            result.UserId, result.UserName);
+            "Token issued. UserId={UserId} UserName={UserName} TenantId={TenantId}",
+            result.UserId, result.UserName, result.TenantId);
 
         return Ok(ApiResponse<LoginResponse>.Ok(new LoginResponse
         {
@@ -74,7 +71,6 @@ public class AuthController : ControllerBase
         }, "Login successful"));
     }
 
-    /// <summary>Exchange an expired access token + valid refresh token for new tokens.</summary>
     [HttpPost("refresh")]
     public IActionResult Refresh([FromBody] RefreshTokenRequest request)
     {
@@ -97,15 +93,15 @@ public class AuthController : ControllerBase
         }
 
         var newAccessToken  = _jwtTokenService.GenerateAccessToken(
-            entry.UserId, entry.UserName, entry.Email, entry.Permissions);
+            entry.UserId, entry.TenantId, entry.UserName, entry.Email, entry.Permissions);
         var newRefreshToken = _jwtTokenService.GenerateRefreshToken();
 
         _refreshTokens.TryRemove(request.RefreshToken, out _);
         _refreshTokens[newRefreshToken] = entry with { ExpiresAt = DateTime.UtcNow.AddDays(7) };
 
         _logger.LogInformation(LogEvents.AuthTokenRefreshed,
-            "Token refreshed. UserId={UserId} UserName={UserName}",
-            entry.UserId, entry.UserName);
+            "Token refreshed. UserId={UserId} UserName={UserName} TenantId={TenantId}",
+            entry.UserId, entry.UserName, entry.TenantId);
 
         return Ok(ApiResponse<RefreshTokenResponse>.Ok(new RefreshTokenResponse
         {
@@ -114,7 +110,6 @@ public class AuthController : ControllerBase
         }, "Token refreshed"));
     }
 
-    /// <summary>Return current user info decoded from the access token claims.</summary>
     [HttpGet("me")]
     [Authorize]
     public IActionResult Me()
@@ -128,7 +123,6 @@ public class AuthController : ControllerBase
         }));
     }
 
-    /// <summary>Logout — invalidate the provided refresh token.</summary>
     [HttpPost("logout")]
     [Authorize]
     public IActionResult Logout([FromBody] LogoutRequest? request)
@@ -147,6 +141,7 @@ public class AuthController : ControllerBase
     private sealed record RefreshTokenEntry
     {
         public Guid UserId { get; init; }
+        public Guid TenantId { get; init; }
         public string UserName { get; init; } = default!;
         public string Email { get; init; } = default!;
         public IReadOnlyList<string> Permissions { get; init; } = [];

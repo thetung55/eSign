@@ -1,13 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace ProjectCore.Domain.Entities;
+﻿namespace ProjectCore.Domain.Entities;
 
 public class UserRole : DomainEntity<Guid>
 {
+    public Guid TenantId { get; private set; }
     public Guid UserId { get; private set; }
     public Guid RoleId { get; private set; }
 
@@ -16,16 +11,18 @@ public class UserRole : DomainEntity<Guid>
 
     protected UserRole() { }
 
-    internal UserRole(Guid id, Guid userId, Guid roleId, Guid assignedBy, Guid createdBy) : base(id, createdBy)
+    internal UserRole(Guid id, Guid tenantId, Guid userId, Guid roleId, Guid assignedBy, Guid createdBy) : base(id, createdBy)
     {
+        TenantId = tenantId;
         UserId = userId;
         RoleId = roleId;
         AssignedBy = assignedBy;
         AssignedAt = DateTime.UtcNow;
     }
-    internal UserRole( Guid userId, Guid roleId, Guid assignedBy)
+    internal UserRole(Guid tenantId, Guid userId, Guid roleId, Guid assignedBy)
     {
         Id = Guid.NewGuid();
+        TenantId = tenantId;
         UserId = userId;
         RoleId = roleId;
         AssignedBy = assignedBy;
@@ -34,4 +31,3 @@ public class UserRole : DomainEntity<Guid>
         CreatedDate = DateTime.UtcNow;
     }
 }
-

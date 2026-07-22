@@ -47,7 +47,8 @@ namespace ProjectCore.Infrastructure.Repositories
 
         public void Remove(Role role)
         {
-            _context.Roles.Remove(role);
+            role.MarkDeleted(Guid.Empty);
+            _context.Roles.Update(role);
         }
 
         public async Task<IEnumerable<Role>> GetAllAsync(CancellationToken cancellationToken = default)
@@ -74,7 +75,7 @@ namespace ProjectCore.Infrastructure.Repositories
 
             if (!string.IsNullOrWhiteSpace(search.Keyword))
             {
-                query = query.Where(x => 
+                query = query.Where(x =>
                     x.Name.Value.Contains(search.Keyword) ||
                     (x.Description != null && x.Description.Contains(search.Keyword)));
             }

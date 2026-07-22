@@ -2,6 +2,7 @@ using System.Reflection;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectCore.Application.Pipeline;
+using ProjectCore.Application.UseCases.SeedData;
 
 namespace ProjectCore.Application;
 
@@ -18,6 +19,8 @@ public static class DependencyInjection
             // Pipeline behaviors (executed in registration order for each request):
             cfg.AddBehavior(typeof(IPipelineBehavior<,>), typeof(LoggingBehavior<,>));
         });
+
+        services.AddScoped<SeedDataHandler>();
 
         return services;
     }

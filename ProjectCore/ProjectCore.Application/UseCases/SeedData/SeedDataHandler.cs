@@ -120,7 +120,7 @@ public sealed class SeedDataHandler
                 continue;
             }
 
-            var permission = new Permission(Guid.NewGuid(), p.Module, p.Action, systemUserId);
+            var permission = new Permission(Guid.NewGuid(), default, p.Module, p.Action, systemUserId);
             await _permissionRepository.AddAsync(permission, ct);
             newCount++;
             _logger.LogInformation("  + Created permission: {Module}.{Action} (Id={Id})", p.Module, p.Action, permission.Id);
@@ -147,6 +147,7 @@ public sealed class SeedDataHandler
 
         role = new Role(
             Guid.NewGuid(),
+            default,
             roleName,
             _adminRoleSeedConfig.Description ?? "System administrator",
             systemUserId);
@@ -224,6 +225,7 @@ public sealed class SeedDataHandler
 
         var admin = new User(
             Guid.NewGuid(),
+            default,
             userName,
             new Email(_adminSeedConfig.Email),
             hash,

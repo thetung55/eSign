@@ -1,11 +1,12 @@
-﻿using ProjectCore.Domain.Entities;
+﻿using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.ValueObjects.User;
 
 namespace ProjectCore.Domain.Entities;
 
-public class User : DomainEntity<Guid>
+public class User : DomainEntity<Guid>, ITenantScoped
 {
+    public Guid TenantId { get; private set; }
     public UserName UserName { get; private set; }
     public Email Email { get; private set; }
     public string PasswordHash { get; private set; }
@@ -24,27 +25,28 @@ public class User : DomainEntity<Guid>
 
     public User(
         Guid id,
+        Guid tenantId,
         UserName userName,
         Email email,
         string passwordHash,
         Guid createdBy)
         : base(id, createdBy)
     {
+        TenantId = tenantId;
         UserName = userName ?? throw new ArgumentNullException(nameof(userName));
         Email = email ?? throw new ArgumentNullException(nameof(email));
         PasswordHash = passwordHash ?? throw new ArgumentNullException(nameof(passwordHash));
+    }
+
+    internal User(Guid id, UserName userName, Email email, string passwordHash, Guid createdBy)
+        : this(id, default, userName, email, passwordHash, createdBy)
+    {
     }
 
     // ===== Behavior =====
     /// <summary>
     /// Chỉnh sửa thông tin cá nhân người dùng
     /// </summary>
-    /// <param name="fullName"></param>
-    /// <param name="phoneNumber"></param>
-    /// <param name="gender"></param>
-    /// <param name="dateOfBirth"></param>
-    /// <param name="address"></param>
-    /// <param name="avatar"></param>
     public void UpdateProfile(
     FullName? fullName,
     PhoneNumber? phoneNumber,
@@ -64,23 +66,14 @@ public class User : DomainEntity<Guid>
         MarkUpdated(updatedBy);
     }
 
-    /// <summary>
-    /// Thêm vai trò cho người dùng
-    /// </summary>
-    /// <param name="roleId"></param>
-    /// <param name="assignedBy"></param>
     public void AssignRole(Guid roleId, Guid assignedBy)
     {
         if (_userRoles.Any(x => x.RoleId == roleId))
             return;
 
-        _userRoles.Add(new UserRole(Id, roleId, assignedBy));
+        _userRoles.Add(new UserRole(Id, TenantId, roleId, assignedBy));
     }
 
-    /// <summary>
-    /// Xóa vai trò khỏi người dùng
-    /// </summary>
-    /// <param name="roleId"></param>
     public void RemoveRole(Guid roleId)
     {
         var role = _userRoles.FirstOrDefault(x => x.RoleId == roleId);

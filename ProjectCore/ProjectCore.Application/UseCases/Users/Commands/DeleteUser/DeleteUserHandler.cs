@@ -29,12 +29,13 @@ public sealed class DeleteUserHandler : IRequestHandler<DeleteUserCommand, Unit>
             ?? throw new UserNotFoundException();
 
         var userName = user.UserName.ToString();
-        _userRepository.Remove(user);
+        user.MarkDeleted(command.DeletedBy);
+        _userRepository.Update(user);
         await _unitOfWork.SaveChangesAsync(cancellationToken);
 
         _logger.LogInformation(LogEvents.UserDeleted,
-            "User deleted. UserId={UserId} UserName={UserName}",
-            command.Id, userName);
+            "User deleted. UserId={UserId} UserName={UserName} DeletedBy={DeletedBy}",
+            command.Id, userName, command.DeletedBy);
 
         return Unit.Value;
     }

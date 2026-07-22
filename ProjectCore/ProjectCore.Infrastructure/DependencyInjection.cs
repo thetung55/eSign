@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using ProjectCore.Application.Common.Configuration;
 using ProjectCore.Application.Common.Security;
 using ProjectCore.Application.Interfaces;
+using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
 using ProjectCore.Domain.Interfaces.RoleRepository;
@@ -21,6 +22,7 @@ namespace ProjectCore.Infrastructure
             this IServiceCollection services,
             IConfiguration configuration)
         {
+            services.AddScoped<ICurrentTenant, CurrentTenantAccessor>();
             services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
                     configuration.GetConnectionString("DefaultConnection"),
