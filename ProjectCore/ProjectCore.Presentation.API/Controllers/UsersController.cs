@@ -9,7 +9,7 @@ using ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
 using ProjectCore.Application.UseCases.Users.Queries.GetDataUsers;
 using ProjectCore.Application.UseCases.Users.Queries.GetUserById;
 using ProjectCore.Presentation.API.Models.Requests;
-using ProjectCore.Presentation.API.Models.Responses;
+using ProjectCore.Domain.Shared.RequestResponse;
 
 namespace ProjectCore.Presentation.API.Controllers;
 
@@ -45,7 +45,7 @@ public class UsersController : ControllerBase
             PageSize       = request.PageSize,
         }, cancellationToken);
 
-        return Ok(ApiResponse<object>.Ok(result));
+        return Ok(new BaseResponse<object>("USER:03000", result));
     }
 
     /// <summary>Get user by ID.</summary>
@@ -54,7 +54,7 @@ public class UsersController : ControllerBase
     {
         // Handler throws UserNotFoundException → ExceptionMiddleware returns 404
         var user = await _mediator.Send(new GetUserByIdQuery { UserId = id }, cancellationToken);
-        return Ok(ApiResponse<object>.Ok(user));
+        return Ok(new BaseResponse<object>("USER:03000", user));
     }
 
     /// <summary>Get all roles (for assignment dropdowns).</summary>
@@ -62,7 +62,7 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> GetRoles(CancellationToken cancellationToken)
     {
         var roles = await _mediator.Send(new GetAllRolesQuery(), cancellationToken);
-        return Ok(ApiResponse<object>.Ok(roles));
+        return Ok(new BaseResponse<object>("ROLE:02000", roles));
     }
 
     /// <summary>Create a new user account.</summary>
@@ -80,7 +80,7 @@ public class UsersController : ControllerBase
         }, cancellationToken);
 
         return CreatedAtAction(nameof(GetById), new { id = userId },
-            ApiResponse<object>.Ok(new { id = userId }, "User created successfully"));
+            new BaseResponse<object>("USER:03001", new { id = userId }));
     }
 
     /// <summary>Update an existing user's profile.</summary>
@@ -102,7 +102,7 @@ public class UsersController : ControllerBase
             UpdatedBy   = CurrentUserId,
         }, cancellationToken);
 
-        return Ok(ApiResponse.Ok("User updated successfully"));
+        return Ok(new BaseResponse("USER:03000"));
     }
 
     /// <summary>Delete a user by ID.</summary>
@@ -110,6 +110,6 @@ public class UsersController : ControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await _mediator.Send(new DeleteUserCommand { Id = id }, cancellationToken);
-        return Ok(ApiResponse.Ok("User deleted successfully"));
+        return Ok(new BaseResponse("USER:03001"));
     }
 }

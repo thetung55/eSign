@@ -37,13 +37,12 @@ export default function EditRolePage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await roleService.getById(id);
-        if (res.success) {
-          reset({
-            name:        res.data.name,
-            description: res.data.description || "",
-          });
-        }
+        // roleService.getById() trả thẳng Role
+        const role = await roleService.getById(id);
+        reset({
+          name:        role.name,
+          description: role.description || "",
+        });
       } catch {
         toast.error("Failed to load role");
         router.push("/roles");
@@ -57,13 +56,10 @@ export default function EditRolePage() {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const res = await roleService.update(id, data);
-      if (res.success) {
-        toast.success("Role updated");
-        router.push("/roles");
-      } else {
-        toast.error(res.message);
-      }
+      // roleService.update() không trả data, throw exception khi lỗi
+      await roleService.update(id, data);
+      toast.success("Role updated");
+      router.push("/roles");
     } catch (e) {
       toast.error(extractErrorMessage(e));
     } finally {

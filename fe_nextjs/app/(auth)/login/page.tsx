@@ -42,16 +42,13 @@ function LoginForm_() {
   const onSubmit = async (data: LoginForm) => {
     setLoading(true);
     try {
-      const response = await authService.login(data);
-      if (response.success) {
-        const { accessToken, refreshToken, user } = response.data;
-        setAuth(user, accessToken, refreshToken);
-        document.cookie = `auth-token=${accessToken}; path=/; max-age=${60 * 60 * 24 * 7}`;
-        toast.success("Access granted");
-        router.push(returnUrl);
-      } else {
-        toast.error(response.message || "Authentication failed");
-      }
+      // authService.login() trả thẳng LoginResponse (service đã unwrap)
+      const loginData = await authService.login(data);
+      const { accessToken, refreshToken, user } = loginData;
+      setAuth(user, accessToken, refreshToken);
+      document.cookie = `auth-token=${accessToken}; path=/; max-age=${60 * 60 * 24 * 7}`;
+      toast.success("Access granted");
+      router.push(returnUrl);
     } catch (error: unknown) {
       toast.error(extractErrorMessage(error));
     } finally {

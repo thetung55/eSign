@@ -1,11 +1,18 @@
 "use client";
 
-import { Users, Shield, Activity, ArrowRight } from "lucide-react";
+import { Building2, Users, Shield, Activity, ArrowRight } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import Link from "next/link";
 
 const cards = [
+  {
+    title: "Tenant Management",
+    description: "Manage hierarchy, organization units, lifecycle, and audit history.",
+    icon: Building2,
+    href: "/tenants",
+    tag: "TENANTS",
+  },
   {
     title: "User Management",
     description: "Create accounts, assign roles, manage user profiles and access permissions.",

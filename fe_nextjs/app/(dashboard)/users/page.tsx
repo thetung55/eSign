@@ -34,8 +34,9 @@ export default function UsersPage() {
         sortBy,
         sortDescending: sortDesc,
       };
-      const response = await userService.getAll(params);
-      if (response.success) setData(response.data);
+      // userService.getAll() trả thẳng PagedResult<User>
+      const pagedResult = await userService.getAll(params);
+      setData(pagedResult);
     } catch {
       toast.error("Failed to load users");
     } finally {

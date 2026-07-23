@@ -8,7 +8,7 @@ using ProjectCore.Application.UseCases.Roles.Commands.UpdateRole;
 using ProjectCore.Application.UseCases.Roles.Queries.GetDataRoles;
 using ProjectCore.Application.UseCases.Roles.Queries.GetRoleById;
 using ProjectCore.Presentation.API.Models.Requests;
-using ProjectCore.Presentation.API.Models.Responses;
+using ProjectCore.Domain.Shared.RequestResponse;
 
 namespace ProjectCore.Presentation.API.Controllers;
 
@@ -40,7 +40,7 @@ public class RolesController : ControllerBase
             PageSize       = request.PageSize,
         }, cancellationToken);
 
-        return Ok(ApiResponse<object>.Ok(result));
+        return Ok(new BaseResponse<object>("ROLE:02000", result));
     }
 
     /// <summary>Get role by ID.</summary>
@@ -49,7 +49,7 @@ public class RolesController : ControllerBase
     {
         // Handler throws RoleNotFoundException → ExceptionMiddleware returns 404
         var role = await _mediator.Send(new GetRoleByIdQuery { Id = id }, cancellationToken);
-        return Ok(ApiResponse<object>.Ok(role));
+        return Ok(new BaseResponse<object>("ROLE:02000", role));
     }
 
     /// <summary>Create a new role.</summary>
@@ -67,7 +67,7 @@ public class RolesController : ControllerBase
         }, cancellationToken);
 
         return CreatedAtAction(nameof(GetById), new { id = roleId },
-            ApiResponse<object>.Ok(new { id = roleId }, "Role created successfully"));
+            new BaseResponse<object>("ROLE:02000", new { id = roleId }));
     }
 
     /// <summary>Update an existing role.</summary>
@@ -86,7 +86,7 @@ public class RolesController : ControllerBase
             PermissionIds = request.PermissionIds,
         }, cancellationToken);
 
-        return Ok(ApiResponse.Ok("Role updated successfully"));
+        return Ok(new BaseResponse("ROLE:02000"));
     }
 
     /// <summary>Delete a role.</summary>
@@ -94,6 +94,6 @@ public class RolesController : ControllerBase
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
         await _mediator.Send(new DeleteRoleCommand { Id = id }, cancellationToken);
-        return Ok(ApiResponse.Ok("Role deleted successfully"));
+        return Ok(new BaseResponse("ROLE:02001"));
     }
 }

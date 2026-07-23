@@ -8,28 +8,23 @@ export const authService = {
       "/api/auth/login",
       data
     );
-    return response.data;
+    // response.data = ApiResponse<LoginResponse>; unwrap .data để lấy LoginResponse
+    return response.data.data!;
   },
 
   me: async () => {
     const response = await api.get<ApiResponse<AuthUser>>("/api/auth/me");
-    return response.data;
+    return response.data.data!;
   },
 
   logout: async (refreshToken: string | null) => {
-    const response = await api.post<ApiResponse>("/api/auth/logout", {
-      refreshToken,
-    });
-    return response.data;
+    await api.post<ApiResponse>("/api/auth/logout", { refreshToken });
   },
 
   refresh: async (accessToken: string, refreshToken: string) => {
     const response = await api.post<
       ApiResponse<{ accessToken: string; refreshToken: string }>
-    >("/api/auth/refresh", {
-      accessToken,
-      refreshToken,
-    });
-    return response.data;
+    >("/api/auth/refresh", { accessToken, refreshToken });
+    return response.data.data!;
   },
 };

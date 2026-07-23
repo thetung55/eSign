@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, Shield, LayoutDashboard, LogOut } from "lucide-react";
+import { Users, Shield, LayoutDashboard, Building2, LogOut } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { useRouter } from "next/navigation";
 
 const navItems = [
-  { href: "/",       label: "Dashboard", icon: LayoutDashboard },
-  { href: "/users",  label: "Users",     icon: Users },
-  { href: "/roles",  label: "Roles",     icon: Shield },
+  { href: "/",        label: "Dashboard", icon: LayoutDashboard },
+  { href: "/tenants", label: "Tenants",   icon: Building2 },
+  { href: "/users",   label: "Users",     icon: Users },
+  { href: "/roles",   label: "Roles",     icon: Shield },
 ];
 
 export function Sidebar() {

@@ -25,6 +25,12 @@ public static class LogEvents
     public static readonly EventId AuthTokenRefreshed = new(1003, "AUTH_TOKEN_REFRESHED");
     public static readonly EventId AuthLogout         = new(1004, "AUTH_LOGOUT");
 
+    // ── Tenant Commands ───────────────────────────────────────── 1500-1599 ──
+    public static readonly EventId TenantCreated      = new(1501, "TENANT_CREATED");
+    public static readonly EventId TenantUpdated      = new(1502, "TENANT_UPDATED");
+    public static readonly EventId TenantDeleted      = new(1503, "TENANT_DELETED");
+    public static readonly EventId TenantRestored     = new(1504, "TENANT_RESTORED");
+
     // ── Role Commands ─────────────────────────────────────────── 2000-2099 ──
     public static readonly EventId RoleCreated        = new(2001, "ROLE_CREATED");
     public static readonly EventId RoleUpdated        = new(2002, "ROLE_UPDATED");

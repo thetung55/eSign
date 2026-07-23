@@ -1,3 +1,5 @@
+using System.Security.Claims;
+
 namespace ProjectCore.Presentation.API.Authentication;
 
 public interface IJwtTokenService

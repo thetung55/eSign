@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ProjectCore.Application.UseCases.Permissions.Scan;
+using ProjectCore.Domain.Shared.RequestResponse;
 using ProjectCore.Presentation.API.Models.Responses;
 
 namespace ProjectCore.Presentation.API.Controllers;
@@ -26,6 +27,6 @@ public class PermissionsController : ControllerBase
 
         await _mediator.Send(new SyncPermissionsCommand { IssuedByUserId = userId }, cancellationToken);
 
-        return Ok(ApiResponse.Ok("Permissions scanned and synchronised successfully"));
+        return Ok(new BaseResponse("Permissions scanned and synchronised successfully"));
     }
 }

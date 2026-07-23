@@ -30,8 +30,9 @@ export default function RolesPage() {
         page,
         pageSize: 10,
       };
-      const res = await roleService.getAll(params);
-      if (res.success) setData(res.data);
+      // roleService.getAll() trả thẳng PagedResult<Role>
+      const pagedResult = await roleService.getAll(params);
+      setData(pagedResult);
     } catch {
       toast.error("Failed to load roles");
     } finally {

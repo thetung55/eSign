@@ -33,13 +33,10 @@ export default function CreateRolePage() {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const res = await roleService.create(data);
-      if (res.success) {
-        toast.success("Role created");
-        router.push("/roles");
-      } else {
-        toast.error(res.message);
-      }
+      // roleService.create() trả thẳng { id }, throw exception khi lỗi
+      await roleService.create(data);
+      toast.success("Role created");
+      router.push("/roles");
     } catch (e) {
       toast.error(extractErrorMessage(e));
     } finally {

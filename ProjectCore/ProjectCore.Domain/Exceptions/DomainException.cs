@@ -1,16 +1,17 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿namespace ProjectCore.Domain.Exceptions;
 
-namespace ProjectCore.Domain.Exceptions
+public class DomainException : Exception
 {
-    public abstract class DomainException : Exception
+    public string? Code { get; }
+
+    public DomainException(string message)
+        : this(message, null)
     {
-        protected DomainException(string message)
-            : base(message)
-        {
-        }
+    }
+
+    public DomainException(string message, string? code)
+        : base(message)
+    {
+        Code = code;
     }
 }

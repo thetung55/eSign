@@ -2,7 +2,7 @@ using System.Net;
 using System.Text.Json;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
-using ProjectCore.Presentation.API.Models.Responses;
+using ProjectCore.Domain.Shared.RequestResponse;
 
 namespace ProjectCore.Presentation.API.Middleware;
 
@@ -38,11 +38,20 @@ public sealed class ExceptionMiddleware
             // Domain: Not Found (404)
             UserNotFoundException       => (HttpStatusCode.NotFound,              exception.Message),
             RoleNotFoundException       => (HttpStatusCode.NotFound,              exception.Message),
+            DomainException ex1 when ex1.Code == ProjectCore.Domain.Shared.ErrorCodes.UserErrorCodes.NotFound
+                                        || ex1.Code == ProjectCore.Domain.Shared.ErrorCodes.RoleErrorCodes.NotFound
+                                        || ex1.Code == ProjectCore.Domain.Shared.ErrorCodes.TenantErrorCodes.NotFound
+                => (HttpStatusCode.NotFound, exception.Message),
 
             // Domain: Conflict (409)
             UserEmailAlreadyExistsException  => (HttpStatusCode.Conflict,         exception.Message),
             UserNameAlreadyExistsException   => (HttpStatusCode.Conflict,         exception.Message),
             RoleNameAlreadyExistsException   => (HttpStatusCode.Conflict,         exception.Message),
+            DomainException ex2 when ex2.Code == ProjectCore.Domain.Shared.ErrorCodes.UserErrorCodes.EmailExists
+                                        || ex2.Code == ProjectCore.Domain.Shared.ErrorCodes.UserErrorCodes.NameExists
+                                        || ex2.Code == ProjectCore.Domain.Shared.ErrorCodes.RoleErrorCodes.NameExists
+                                        || ex2.Code == ProjectCore.Domain.Shared.ErrorCodes.TenantErrorCodes.CodeExists
+                => (HttpStatusCode.Conflict, exception.Message),
 
             // Domain: Bad Request (400)
             RoleInUseException               => (HttpStatusCode.BadRequest,       exception.Message),
@@ -51,6 +60,12 @@ public sealed class ExceptionMiddleware
             UserAlreadyHasRoleException      => (HttpStatusCode.BadRequest,       exception.Message),
             UserDoesNotHaveRoleException     => (HttpStatusCode.BadRequest,       exception.Message),
             UserMustHaveAtLeastOneRoleException => (HttpStatusCode.BadRequest,    exception.Message),
+            DomainException ex3 when ex3.Code == ProjectCore.Domain.Shared.ErrorCodes.RoleErrorCodes.InUse
+                                        || ex3.Code == ProjectCore.Domain.Shared.ErrorCodes.RoleErrorCodes.CannotDeleteAdmin
+                                        || ex3.Code == ProjectCore.Domain.Shared.ErrorCodes.UserErrorCodes.AlreadyHasRole
+                                        || ex3.Code == ProjectCore.Domain.Shared.ErrorCodes.UserErrorCodes.DoesNotHaveRole
+                                        || ex3.Code == ProjectCore.Domain.Shared.ErrorCodes.UserErrorCodes.MustHaveAtLeastOneRole
+                => (HttpStatusCode.BadRequest, exception.Message),
 
             // Domain: Unauthorized (401)
             InvalidLoginException            => (HttpStatusCode.Unauthorized,     exception.Message),
@@ -93,7 +108,16 @@ public sealed class ExceptionMiddleware
 
         context.Response.StatusCode = (int)statusCode;
 
-        var response = ApiResponse.Fail(message);
+        var response = new BaseResponse(exception is DomainException domainEx && !string.IsNullOrWhiteSpace(domainEx.Code)
+            ? domainEx.Code!
+            : "ERROR:00000");
+        response.Error = new BaseResponseError
+        {
+            Fields = new Dictionary<string, List<string>>
+            {
+                ["message"] = [message]
+            }
+        };
         var json = JsonSerializer.Serialize(response, new JsonSerializerOptions
         {
             PropertyNamingPolicy = JsonNamingPolicy.CamelCase

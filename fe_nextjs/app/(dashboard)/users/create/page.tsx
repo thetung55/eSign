@@ -34,13 +34,10 @@ export default function CreateUserPage() {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const res = await userService.create(data);
-      if (res.success) {
-        toast.success("User created");
-        router.push("/users");
-      } else {
-        toast.error(res.message);
-      }
+      // userService.create() trả thẳng { id } khi thành công, throw exception khi lỗi
+      await userService.create(data);
+      toast.success("User created");
+      router.push("/users");
     } catch (e) {
       toast.error(extractErrorMessage(e));
     } finally {

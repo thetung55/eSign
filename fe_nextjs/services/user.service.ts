@@ -21,12 +21,12 @@ export const userService = {
       "/api/users",
       { params }
     );
-    return response.data;
+    return response.data.data!;
   },
 
   getById: async (id: string) => {
     const response = await api.get<ApiResponse<User>>(`/api/users/${id}`);
-    return response.data;
+    return response.data.data!;
   },
 
   create: async (data: CreateUserRequest) => {
@@ -34,23 +34,21 @@ export const userService = {
       "/api/users",
       data
     );
-    return response.data;
+    return response.data.data!;
   },
 
   update: async (id: string, data: UpdateUserRequest) => {
-    const response = await api.put<ApiResponse>(`/api/users/${id}`, data);
-    return response.data;
+    await api.put<ApiResponse>(`/api/users/${id}`, data);
   },
 
   delete: async (id: string) => {
-    const response = await api.delete<ApiResponse>(`/api/users/${id}`);
-    return response.data;
+    await api.delete<ApiResponse>(`/api/users/${id}`);
   },
 
   getRoles: async () => {
     const response = await api.get<
       ApiResponse<Array<{ id: string; name: string; description?: string }>>
     >("/api/users/roles");
-    return response.data;
+    return response.data.data!;
   },
 };

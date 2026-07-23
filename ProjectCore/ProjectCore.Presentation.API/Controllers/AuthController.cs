@@ -7,6 +7,8 @@ using ProjectCore.Application.Logging;
 using ProjectCore.Application.UseCases.Users.Commands.Login;
 using ProjectCore.Presentation.API.Authentication;
 using ProjectCore.Presentation.API.Models.Requests;
+using ProjectCore.Domain.Shared.ErrorCodes;
+using ProjectCore.Domain.Shared.RequestResponse;
 using ProjectCore.Presentation.API.Models.Responses;
 
 namespace ProjectCore.Presentation.API.Controllers;
@@ -57,7 +59,7 @@ public class AuthController : ControllerBase
             "Token issued. UserId={UserId} UserName={UserName} TenantId={TenantId}",
             result.UserId, result.UserName, result.TenantId);
 
-        return Ok(ApiResponse<LoginResponse>.Ok(new LoginResponse
+        return Ok(new BaseResponse<LoginResponse>("AUTH:00000", new LoginResponse
         {
             AccessToken  = accessToken,
             RefreshToken = refreshToken,
@@ -68,7 +70,7 @@ public class AuthController : ControllerBase
                 Email       = result.Email,
                 Permissions = result.Permissions,
             },
-        }, "Login successful"));
+        }));
     }
 
     [HttpPost("refresh")]
@@ -79,7 +81,7 @@ public class AuthController : ControllerBase
         {
             _logger.LogWarning(LogEvents.AuthViolation,
                 "Token refresh rejected — invalid access token.");
-            return Unauthorized(ApiResponse.Fail("Invalid access token"));
+            return Unauthorized(new BaseResponse("AUTH:00002"));
         }
 
         if (!_refreshTokens.TryGetValue(request.RefreshToken, out var entry) ||
@@ -89,7 +91,7 @@ public class AuthController : ControllerBase
             _logger.LogWarning(LogEvents.AuthViolation,
                 "Token refresh rejected — invalid or expired refresh token. UserId={UserId}",
                 principal.FindFirstValue(ClaimTypes.NameIdentifier));
-            return Unauthorized(ApiResponse.Fail("Invalid or expired refresh token"));
+            return Unauthorized(new BaseResponse("AUTH:00003"));
         }
 
         var newAccessToken  = _jwtTokenService.GenerateAccessToken(
@@ -103,18 +105,18 @@ public class AuthController : ControllerBase
             "Token refreshed. UserId={UserId} UserName={UserName} TenantId={TenantId}",
             entry.UserId, entry.UserName, entry.TenantId);
 
-        return Ok(ApiResponse<RefreshTokenResponse>.Ok(new RefreshTokenResponse
+        return Ok(new BaseResponse<RefreshTokenResponse>("AUTH:00000", new RefreshTokenResponse
         {
             AccessToken  = newAccessToken,
             RefreshToken = newRefreshToken,
-        }, "Token refreshed"));
+        }));
     }
 
     [HttpGet("me")]
     [Authorize]
     public IActionResult Me()
     {
-        return Ok(ApiResponse<AuthUserInfo>.Ok(new AuthUserInfo
+        return Ok(new BaseResponse<AuthUserInfo>("AUTH:00000", new AuthUserInfo
         {
             Id          = Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!),
             UserName    = User.FindFirstValue(ClaimTypes.Name)!,
@@ -135,7 +137,7 @@ public class AuthController : ControllerBase
         _logger.LogInformation(LogEvents.AuthLogout,
             "User logged out. UserId={UserId}", userId);
 
-        return Ok(ApiResponse.Ok("Logged out successfully"));
+        return Ok(new BaseResponse("AUTH:00000"));
     }
 
     private sealed record RefreshTokenEntry

@@ -45,4 +45,9 @@ public class Tenant : DomainEntity<Guid>
         ParentId = parentId;
         MarkUpdated(updatedBy);
     }
+
+    public void Restore(Guid restoredBy)
+    {
+        base.Restore(restoredBy);
+    }
 }

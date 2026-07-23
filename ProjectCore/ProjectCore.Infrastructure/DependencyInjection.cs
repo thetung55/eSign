@@ -9,6 +9,7 @@ using ProjectCore.Domain.Abstractions;
 using ProjectCore.Domain.Interfaces.PermissionRepository;
 using ProjectCore.Domain.Interfaces.UserRepository;
 using ProjectCore.Domain.Interfaces.RoleRepository;
+using ProjectCore.Domain.Interfaces.TenantRepository;
 using ProjectCore.Infrastructure.Configuration;
 using ProjectCore.Infrastructure.Persistence;
 using ProjectCore.Infrastructure.Repositories;
@@ -32,6 +33,9 @@ namespace ProjectCore.Infrastructure
             services.AddScoped<IUserRepository, UserRepository>();
             services.AddScoped<IRoleRepository, RoleRepository>();
             services.AddScoped<IPermissionRepository, PermissionRepository>();
+            services.AddScoped<ITenantRepository, TenantRepository>();
+            services.AddScoped<ITenantHierarchyService, TenantHierarchyService>();
+            services.AddScoped<IAuditLogWriter, AuditLogWriter>();
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IPermissionQueryRepository, PermissionQueryRepository>();
             services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { Sidebar } from "@/components/layout/sidebar";
@@ -13,21 +13,15 @@ export default function DashboardLayout({
 }) {
   const { isAuthenticated } = useAuthStore();
   const router = useRouter();
-  const [hydrated, setHydrated] = useState(false);
-
   useEffect(() => {
-    setHydrated(true);
-  }, []);
-
-  useEffect(() => {
-    if (hydrated && !isAuthenticated) {
+    if (!isAuthenticated) {
       document.cookie =
         "auth-token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
       router.replace("/login");
     }
-  }, [hydrated, isAuthenticated, router]);
+  }, [isAuthenticated, router]);
 
-  if (!hydrated || !isAuthenticated) {
+  if (!isAuthenticated) {
     return <PageLoading />;
   }
 

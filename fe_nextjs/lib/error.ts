@@ -4,8 +4,8 @@ import axios from "axios";
 /**
  * Extract user-friendly error message from any error.
  * Works with:
- * - Axios errors with ApiResponse body (BE validation, domain errors)
- * - Axios errors with non-ApiResponse body (network, etc.)
+ * - Axios errors with BaseResponse body (BE validation, domain errors)
+ * - Axios errors with non-BaseResponse body (network, etc.)
  * - Plain Error objects
  * - Unknown errors
  */
@@ -14,16 +14,16 @@ export function extractErrorMessage(error: unknown): string {
   if (axios.isAxiosError(error) && error.response?.data) {
     const data = error.response.data as ApiResponse;
 
-    // BE ApiResponse format
-    if (typeof data.message === "string" && data.message) {
-      // If there are validation errors, join them
-      if (data.errors?.length) {
-        return data.errors.join("; ");
-      }
-      return data.message;
+    // BE BaseResponse format — validation errors theo field
+    if (data.error?.fields) {
+      const fieldErrors = Object.values(data.error.fields).flat();
+      if (fieldErrors.length) return fieldErrors.join("; ");
     }
 
-    // Fallback: ASP.NET ProblemDetails or other format
+    // Fallback: dùng code nếu có (VD: "ProjectCore.Presentation.API:AUTH:00002")
+    if (data.code) return data.code;
+
+    // Fallback: ASP.NET ProblemDetails hoặc format khác
     if (typeof data === "object" && "title" in data) {
       return (data as { title: string }).title;
     }
@@ -44,8 +44,21 @@ export function extractErrorMessage(error: unknown): string {
 
 /**
  * Check if an ApiResponse indicates success.
- * Use this instead of manually checking response.success everywhere.
+ * BE không trả về field "success", nên kiểm tra dựa vào data !== undefined/null.
  */
 export function isSuccess<T>(response: ApiResponse<T>): response is ApiResponse<T> & { data: T } {
-  return response.success === true;
+  return response.data !== undefined && response.data !== null;
 }
+
+/**
+ * Lấy danh sách lỗi theo field từ BE validation response.
+ * Trả về object { fieldName: ["error msg", ...] } hoặc {} nếu không có lỗi.
+ */
+export function getFieldErrors(error: unknown): Record<string, string[]> {
+  if (axios.isAxiosError(error) && error.response?.data) {
+    const data = error.response.data as ApiResponse;
+    if (data.error?.fields) return data.error.fields;
+  }
+  return {};
+}
+

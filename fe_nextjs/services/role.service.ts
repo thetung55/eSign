@@ -17,12 +17,12 @@ export const roleService = {
       "/api/roles",
       { params }
     );
-    return response.data;
+    return response.data.data!;
   },
 
   getById: async (id: string) => {
     const response = await api.get<ApiResponse<Role>>(`/api/roles/${id}`);
-    return response.data;
+    return response.data.data!;
   },
 
   create: async (data: CreateRoleRequest) => {
@@ -30,16 +30,14 @@ export const roleService = {
       "/api/roles",
       data
     );
-    return response.data;
+    return response.data.data!;
   },
 
   update: async (id: string, data: UpdateRoleRequest) => {
-    const response = await api.put<ApiResponse>(`/api/roles/${id}`, data);
-    return response.data;
+    await api.put<ApiResponse>(`/api/roles/${id}`, data);
   },
 
   delete: async (id: string) => {
-    const response = await api.delete<ApiResponse>(`/api/roles/${id}`);
-    return response.data;
+    await api.delete<ApiResponse>(`/api/roles/${id}`);
   },
 };

@@ -41,17 +41,16 @@ export default function EditUserPage() {
   useEffect(() => {
     const load = async () => {
       try {
-        const res = await userService.getById(id);
-        if (res.success) {
-          reset({
-            fullName:    res.data.fullName    || "",
-            phoneNumber: res.data.phoneNumber || "",
-            gender:      res.data.gender      || "",
-            dateOfBirth: res.data.dateOfBirth || "",
-            address:     res.data.address     || "",
-            avatarUrl:   res.data.avatarUrl   || "",
-          });
-        }
+        // userService.getById() trả thẳng User
+        const user = await userService.getById(id);
+        reset({
+          fullName:    user.fullName    || "",
+          phoneNumber: user.phoneNumber || "",
+          gender:      user.gender      || "",
+          dateOfBirth: user.dateOfBirth || "",
+          address:     user.address     || "",
+          avatarUrl:   user.avatarUrl   || "",
+        });
       } catch {
         toast.error("Failed to load user");
         router.push("/users");
@@ -65,13 +64,10 @@ export default function EditUserPage() {
   const onSubmit = async (data: FormData) => {
     setLoading(true);
     try {
-      const res = await userService.update(id, data);
-      if (res.success) {
-        toast.success("User updated");
-        router.push("/users");
-      } else {
-        toast.error(res.message);
-      }
+      // userService.update() không trả data, throw exception khi lỗi
+      await userService.update(id, data);
+      toast.success("User updated");
+      router.push("/users");
     } catch (e) {
       toast.error(extractErrorMessage(e));
     } finally {
