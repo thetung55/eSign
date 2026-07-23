@@ -1,4 +1,5 @@
 import type { ApiResponse } from "@/types/api";
+import { useAuthStore } from "@/stores/auth-store";
 
 export type TenantNode = {
   id: string;
@@ -30,8 +31,29 @@ export type TenantAuditLog = {
 
 const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000";
 
+function getAccessToken(): string | null {
+  if (typeof window === "undefined") return null;
+
+  const storeToken = useAuthStore.getState().accessToken;
+  if (storeToken) return storeToken;
+
+  try {
+    const raw = localStorage.getItem("auth-storage");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed?.state?.accessToken) return parsed.state.accessToken;
+    }
+  } catch {}
+
+  const directToken = localStorage.getItem("accessToken");
+  if (directToken) return directToken;
+
+  const cookieMatch = document.cookie.match(/(?:^|; )auth-token=([^;]*)/);
+  return cookieMatch ? decodeURIComponent(cookieMatch[1]) : null;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = typeof window !== "undefined" ? localStorage.getItem("accessToken") : null;
+  const token = getAccessToken();
 
   const response = await fetch(`${apiBaseUrl}${path}`, {
     ...init,
