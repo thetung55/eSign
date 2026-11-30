@@ -2,7 +2,8 @@ using System.Security.Claims;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using ProjectCore.Application.UseCases.Roles.Queries.GetAllRoles;
+using Microsoft.EntityFrameworkCore;
+using ProjectCore.Infrastructure.Persistence;
 using ProjectCore.Application.UseCases.Users.Commands.CreateUser;
 using ProjectCore.Application.UseCases.Users.Commands.DeleteUser;
 using ProjectCore.Application.UseCases.Users.Commands.UpdateUser;
@@ -15,12 +16,18 @@ namespace ProjectCore.Presentation.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Policy = "HostAdmin")]
 public class UsersController : ControllerBase
 {
     private readonly IMediator _mediator;
 
-    public UsersController(IMediator mediator) => _mediator = mediator;
+    private readonly ApplicationDbContext _master;
+
+    public UsersController(IMediator mediator, ApplicationDbContext master)
+    {
+        _mediator = mediator;
+        _master = master;
+    }
 
     private Guid CurrentUserId =>
         Guid.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
@@ -38,7 +45,6 @@ public class UsersController : ControllerBase
             Email          = request.Email,
             FullName       = request.FullName,
             Gender         = request.Gender,
-            RoleId         = request.RoleId,
             SortBy         = request.SortBy,
             SortDescending = request.SortDescending,
             Page           = request.Page,
@@ -55,14 +61,6 @@ public class UsersController : ControllerBase
         // Handler throws UserNotFoundException → ExceptionMiddleware returns 404
         var user = await _mediator.Send(new GetUserByIdQuery { UserId = id }, cancellationToken);
         return Ok(ApiResponse<object>.Ok(user));
-    }
-
-    /// <summary>Get all roles (for assignment dropdowns).</summary>
-    [HttpGet("roles")]
-    public async Task<IActionResult> GetRoles(CancellationToken cancellationToken)
-    {
-        var roles = await _mediator.Send(new GetAllRolesQuery(), cancellationToken);
-        return Ok(ApiResponse<object>.Ok(roles));
     }
 
     /// <summary>Create a new user account.</summary>
@@ -109,6 +107,9 @@ public class UsersController : ControllerBase
     [HttpDelete("{id:guid}")]
     public async Task<IActionResult> Delete(Guid id, CancellationToken cancellationToken)
     {
+        if (await _master.UserTenants.AnyAsync(x => x.UserId == id, cancellationToken))
+            return Conflict(ApiResponse.Fail("The account belongs to one or more tenants"));
+
         await _mediator.Send(new DeleteUserCommand { Id = id }, cancellationToken);
         return Ok(ApiResponse.Ok("User deleted successfully"));
     }

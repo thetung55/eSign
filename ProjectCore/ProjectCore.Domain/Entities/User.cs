@@ -1,6 +1,4 @@
-﻿using ProjectCore.Domain.Entities;
-using ProjectCore.Domain.Exceptions;
-using ProjectCore.Domain.ValueObjects.User;
+﻿using ProjectCore.Domain.ValueObjects.User;
 
 namespace ProjectCore.Domain.Entities;
 
@@ -9,6 +7,9 @@ public class User : DomainEntity<Guid>
     public UserName UserName { get; private set; }
     public Email Email { get; private set; }
     public string PasswordHash { get; private set; }
+    public bool IsSystemAdmin { get; private set; }
+
+    public void MarkAsSystemAdmin() => IsSystemAdmin = true;
 
     public FullName? FullName { get; private set; }
     public PhoneNumber? PhoneNumber { get; private set; }
@@ -16,9 +17,6 @@ public class User : DomainEntity<Guid>
     public DateOnly? DateOfBirth { get; private set; }
     public string? Address { get; private set; }
     public Avatar? Avatar { get; private set; }
-
-    private readonly List<UserRole> _userRoles = new();
-    public IReadOnlyCollection<UserRole> UserRoles => _userRoles.AsReadOnly();
 
     protected User() { } 
 
@@ -62,36 +60,5 @@ public class User : DomainEntity<Guid>
         Avatar = avatar;
 
         MarkUpdated(updatedBy);
-    }
-
-    /// <summary>
-    /// Thêm vai trò cho người dùng
-    /// </summary>
-    /// <param name="roleId"></param>
-    /// <param name="assignedBy"></param>
-    public void AssignRole(Guid roleId, Guid assignedBy)
-    {
-        if (_userRoles.Any(x => x.RoleId == roleId))
-            return;
-
-        _userRoles.Add(new UserRole(Id, roleId, assignedBy));
-    }
-
-    /// <summary>
-    /// Xóa vai trò khỏi người dùng
-    /// </summary>
-    /// <param name="roleId"></param>
-    public void RemoveRole(Guid roleId)
-    {
-        var role = _userRoles.FirstOrDefault(x => x.RoleId == roleId);
-        if (role == null)
-        {
-            throw new UserDoesNotHaveRoleException();
-        }
-        if (_userRoles.Count <= 1)
-        {
-            throw new UserMustHaveAtLeastOneRoleException();
-        }
-         _userRoles.Remove(role);
     }
 }

@@ -9,7 +9,7 @@ namespace ProjectCore.Presentation.API.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize]
+[Authorize(Policy = "HostAdmin")]
 public class PermissionsController : ControllerBase
 {
     private readonly IMediator _mediator;

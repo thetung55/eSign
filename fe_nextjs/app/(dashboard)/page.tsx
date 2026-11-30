@@ -1,24 +1,29 @@
 "use client";
 
-import { Users, Shield, Activity, ArrowRight } from "lucide-react";
+import { Users, Building2, Activity, ArrowRight } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { Header } from "@/components/layout/header";
 import Link from "next/link";
+import { useEffect, useState } from "react";
+import { tenantService, type WorkspaceInfo } from "@/services/tenant.service";
+import { extractErrorMessage } from "@/lib/error";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 const cards = [
   {
     title: "User Management",
-    description: "Create accounts, assign roles, manage user profiles and access permissions.",
+    description: "Create accounts and manage user profiles.",
     icon: Users,
     href: "/users",
     tag: "USERS",
   },
   {
-    title: "Role Management",
-    description: "Define roles, configure permission sets, and control access boundaries.",
-    icon: Shield,
-    href: "/roles",
-    tag: "ROLES",
+    title: "Tenant Management",
+    description: "Create tenants and nominate their first administrators.",
+    icon: Building2,
+    href: "/tenants",
+    tag: "TENANTS",
   },
   {
     title: "Activity Logs",
@@ -31,7 +36,23 @@ const cards = [
 ];
 
 export default function DashboardPage() {
-  const { user } = useAuthStore();
+  const { user, activeOrgId } = useAuthStore();
+  const [workspace, setWorkspace] = useState<WorkspaceInfo | null>(null);
+  const [workspaceError, setWorkspaceError] = useState("");
+  const [saveError, setSaveError] = useState("");
+  const [saving, setSaving] = useState(false);
+  const tenantId = user?.tenantId;
+
+  useEffect(() => {
+    if (!tenantId) return;
+    let cancelled = false;
+    tenantService.workspace(activeOrgId).then((result) => {
+      if (!cancelled) setWorkspace(result);
+    }).catch((failure: unknown) => {
+      if (!cancelled) setWorkspaceError(extractErrorMessage(failure));
+    });
+    return () => { cancelled = true; };
+  }, [tenantId, activeOrgId]);
 
   const hour = new Date().getHours();
   const greeting =
@@ -43,13 +64,39 @@ export default function DashboardPage() {
         subtitle="Overview"
         title={`${greeting}, ${user?.userName ?? "Admin"}`}
       />
+      {tenantId && (
+        <section className="mb-8 border border-rim bg-surface p-5">
+          <h2 className="text-xl text-chalk">{activeOrgId ? "Organization workspace" : "Tenant workspace"}</h2>
+          {workspaceError ? <p role="alert" className="mt-2 text-dim">{workspaceError}</p>
+            : <p className="mt-2 text-dim">{workspace?.name ?? "Loading workspace…"}</p>}
+          {workspace?.canEdit && activeOrgId && (
+            <form className="mt-4 flex max-w-lg items-end gap-3" key={workspace.name} onSubmit={async (event) => {
+              event.preventDefault();
+              const name = String(new FormData(event.currentTarget).get("name")).trim();
+              setSaveError("");
+              setSaving(true);
+              try {
+                setWorkspace(await tenantService.renameOrganization(name));
+              } catch (failure) {
+                setSaveError(extractErrorMessage(failure));
+              } finally {
+                setSaving(false);
+              }
+            }}>
+              <Input label="Organization name" name="name" defaultValue={workspace.name} required maxLength={200} />
+              <Button type="submit" loading={saving}>Save</Button>
+            </form>
+          )}
+          {saveError && <p role="alert" className="mt-2 text-danger">{saveError}</p>}
+        </section>
+      )}
 
       {/* Quick stat strip */}
       <div className="flex items-center gap-6 mb-10 pb-6 border-b border-rim">
         {[
           { label: "System Status", value: "Online", ok: true },
           { label: "Session", value: user?.userName ?? "—" },
-          { label: "Access Level", value: "Administrator" },
+          { label: "Access Level", value: user?.isSystemAdmin ? "Host admin" : user?.isTenantAdmin ? "Tenant admin" : "Tenant member" },
         ].map((s) => (
           <div key={s.label} className="flex items-center gap-3">
             <div>
@@ -70,7 +117,7 @@ export default function DashboardPage() {
 
       {/* Module cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {cards.map((card) => (
+        {cards.filter(() => user?.isSystemAdmin).map((card) => (
           <Link
             key={card.title}
             href={card.href}

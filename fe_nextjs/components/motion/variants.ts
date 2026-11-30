@@ -1,3 +1,5 @@
+import type { Variants } from "motion/react";
+
 /**
  * Shared Framer Motion variants — import from here to stay consistent
  * across all pages.
@@ -19,7 +21,7 @@ export const staggerContainer = {
 };
 
 /** Stagger item — fade + slight x slide (for table rows / list items) */
-export const staggerItem = {
+export const staggerItem: Variants = {
   hidden:  { opacity: 0, x: -8 },
   visible: {
     opacity: 1, x: 0,
@@ -28,7 +30,7 @@ export const staggerItem = {
 };
 
 /** Form field reveal — stagger vertically */
-export const fieldReveal = {
+export const fieldReveal: Variants = {
   hidden:  { opacity: 0, y: 10 },
   visible: {
     opacity: 1, y: 0,

@@ -24,7 +24,6 @@ public sealed class GetDataUserHandler : IRequestHandler<GetUsersQuery, PagedRes
             Email          = query.Email,
             FullName       = query.FullName,
             Gender         = query.Gender,
-            RoleId         = query.RoleId,
             SortBy         = query.SortBy,
             SortDescending = query.SortDescending,
             Page           = query.Page,

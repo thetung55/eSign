@@ -12,17 +12,26 @@ namespace ProjectCore.Infrastructure.Persistence
         {
         }
         public DbSet<User> Users => Set<User>();
-        public DbSet<UserRole> UserRoles => Set<UserRole>();
-
-        public DbSet<Role> Roles => Set<Role>();
         public DbSet<Permission> Permissions => Set<Permission>();
-
-        public DbSet<RolePermission> RolePermissions => Set<RolePermission>();
+        public DbSet<Tenant> Tenants => Set<Tenant>();
+        public DbSet<UserTenant> UserTenants => Set<UserTenant>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            modelBuilder.ApplyConfigurationsFromAssembly(
-                typeof(ApplicationDbContext).Assembly);
+            modelBuilder.ApplyConfiguration(new UserConfiguration());
+            modelBuilder.ApplyConfiguration(new PermissionConfiguration());
+
+            var memberships = modelBuilder.Entity<UserTenant>();
+            memberships.HasKey(x => new { x.UserId, x.TenantId });
+            memberships.HasOne<User>()
+                .WithMany()
+                .HasForeignKey(x => x.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+            memberships.HasOne<Tenant>()
+                .WithMany()
+                .HasForeignKey(x => x.TenantId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             base.OnModelCreating(modelBuilder);
         }
     }

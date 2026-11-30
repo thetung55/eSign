@@ -8,7 +8,6 @@ export interface UserSearchParams {
   email?: string;
   fullName?: string;
   gender?: string;
-  roleId?: string;
   sortBy?: string;
   sortDescending?: boolean;
   page?: number;
@@ -47,10 +46,4 @@ export const userService = {
     return response.data;
   },
 
-  getRoles: async () => {
-    const response = await api.get<
-      ApiResponse<Array<{ id: string; name: string; description?: string }>>
-    >("/api/users/roles");
-    return response.data;
-  },
 };

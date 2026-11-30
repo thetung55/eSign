@@ -22,7 +22,6 @@ namespace ProjectCore.Application.Dtos.Users
         public string? Address { get; init; }
         public string? AvatarUrl { get; init; }
 
-        public IReadOnlyCollection<Guid> RoleIds { get; init; }
     }
 
 }

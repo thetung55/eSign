@@ -1,6 +1,6 @@
 "use client";
 
-import { InputHTMLAttributes, forwardRef } from "react";
+import { InputHTMLAttributes, forwardRef, useId } from "react";
 
 interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -8,15 +8,18 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, className = "", ...props }, ref) => {
+  ({ label, error, className = "", id, ...props }, ref) => {
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
     return (
       <div className="w-full">
         {label && (
-          <label className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
+          <label htmlFor={inputId} className="block text-[10px] font-semibold uppercase tracking-[0.15em] text-dim mb-2">
             {label}
           </label>
         )}
         <input
+          id={inputId}
           ref={ref}
           className={`
             w-full bg-transparent
@@ -32,9 +35,11 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ${className}
           `}
           {...props}
+          aria-invalid={error ? true : props["aria-invalid"]}
+          aria-describedby={error ? `${inputId}-error` : props["aria-describedby"]}
         />
         {error && (
-          <p className="mt-1.5 text-[11px] text-danger">{error}</p>
+          <p id={`${inputId}-error`} className="mt-1.5 text-[11px] text-danger">{error}</p>
         )}
       </div>
     );

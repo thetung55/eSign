@@ -11,7 +11,6 @@ export interface User extends DomainDto {
   dateOfBirth?: string;
   address?: string;
   avatarUrl?: string;
-  roleIds: string[];
 }
 
 // ========== Request DTOs (khớp với BE Request models) ==========

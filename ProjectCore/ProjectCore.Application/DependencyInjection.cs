@@ -2,6 +2,7 @@ using System.Reflection;
 using MediatR;
 using Microsoft.Extensions.DependencyInjection;
 using ProjectCore.Application.Pipeline;
+using ProjectCore.Application.UseCases.SeedData;
 
 namespace ProjectCore.Application;
 
@@ -9,6 +10,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
+        services.AddScoped<SeedDataHandler>();
         // Register all IRequestHandler<,> implementations in this assembly automatically.
         // No more manual handler registrations — MediatR scans the assembly.
         services.AddMediatR(cfg =>

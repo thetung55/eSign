@@ -12,6 +12,7 @@ import { extractErrorMessage } from "@/lib/error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageLoading } from "@/components/ui/loading";
+import type { TenantOption } from "@/types/auth";
 
 const loginSchema = z.object({
   userNameOrEmail: z.string().min(1, "Username or email is required"),
@@ -23,15 +24,19 @@ type LoginForm = z.infer<typeof loginSchema>;
 function LoginForm_() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const returnUrl = searchParams.get("returnUrl") || "/";
-  const { isAuthenticated, setAuth } = useAuthStore();
+  const requestedUrl = searchParams.get("returnUrl");
+  const returnUrl = requestedUrl?.startsWith("/") && !/^\/[/\\]/.test(requestedUrl) ? requestedUrl : "/";
+  const { isAuthenticated, setAuth, user } = useAuthStore();
+  const destination = user?.tenantId ? "/" : returnUrl;
   const [loading, setLoading] = useState(false);
+  const [tenantOptions, setTenantOptions] = useState<TenantOption[]>([]);
+  const [tenantId, setTenantId] = useState("");
 
   useEffect(() => {
     if (isAuthenticated) {
-      router.replace(returnUrl);
+      router.replace(destination);
     }
-  }, [isAuthenticated, returnUrl, router]);
+  }, [isAuthenticated, destination, router]);
 
   const {
     register,
@@ -42,13 +47,19 @@ function LoginForm_() {
   const onSubmit = async (data: LoginForm) => {
     setLoading(true);
     try {
-      const response = await authService.login(data);
+      const result = await authService.login({ ...data, tenantId: tenantId || undefined });
+      if (result.kind === "select-tenant") {
+        setTenantOptions(result.tenants);
+        setTenantId("");
+        return;
+      }
+      const { response } = result;
       if (response.success) {
         const { accessToken, refreshToken, user } = response.data;
-        setAuth(user, accessToken, refreshToken);
+        if (user.tenantId) sessionStorage.removeItem(`active-org:${user.id}:${user.tenantId}`);
         document.cookie = `auth-token=${accessToken}; path=/; max-age=${60 * 60 * 24 * 7}`;
+        setAuth(user, accessToken, refreshToken);
         toast.success("Access granted");
-        router.push(returnUrl);
       } else {
         toast.error(response.message || "Authentication failed");
       }
@@ -159,7 +170,13 @@ function LoginForm_() {
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit(onSubmit)} className="space-y-7">
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-7"
+            onChange={(event) => {
+              if (event.target instanceof HTMLInputElement && tenantOptions.length) {
+                setTenantOptions([]);
+                setTenantId("");
+              }
+            }}>
             <Input
               label="Username or Email"
               placeholder="admin@example.com"
@@ -175,6 +192,23 @@ function LoginForm_() {
               {...register("password")}
             />
 
+            {tenantOptions.length > 0 && (
+              <label className="block text-sm text-chalk">
+                Tenant
+                <select
+                  aria-label="Tenant"
+                  required
+                  className="mt-2 block w-full border border-rim bg-surface p-2"
+                  value={tenantId}
+                  onChange={(event) => setTenantId(event.target.value)}
+                >
+                  <option value="">Select a tenant</option>
+                  {tenantOptions.map((tenant) => (
+                    <option key={tenant.id} value={tenant.id}>{tenant.name}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <div className="pt-2">
               <Button
                 type="submit"

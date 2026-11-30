@@ -20,7 +20,11 @@ public sealed class JwtTokenService : IJwtTokenService
         Guid userId,
         string userName,
         string email,
-        IReadOnlyList<string> permissions)
+        IReadOnlyList<string> permissions,
+        Guid sessionId,
+        Guid? tenantId,
+        bool isSystemAdmin,
+        bool isTenantAdmin)
     {
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_settings.SecretKey));
         var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
@@ -29,8 +33,14 @@ public sealed class JwtTokenService : IJwtTokenService
         {
             new(ClaimTypes.NameIdentifier, userId.ToString()),
             new(ClaimTypes.Name, userName),
-            new(ClaimTypes.Email, email)
+            new(ClaimTypes.Email, email),
+            new("session_id", sessionId.ToString()),
+            new("is_system_admin", isSystemAdmin ? "true" : "false"),
+            new("is_tenant_admin", isTenantAdmin ? "true" : "false")
         };
+
+        if (tenantId.HasValue)
+            claims.Add(new Claim("tenant_id", tenantId.Value.ToString()));
 
         foreach (var permission in permissions)
         {
@@ -71,7 +81,16 @@ public sealed class JwtTokenService : IJwtTokenService
         };
 
         var handler = new JwtSecurityTokenHandler();
-        var principal = handler.ValidateToken(token, validationParameters, out var securityToken);
+        ClaimsPrincipal principal;
+        SecurityToken securityToken;
+        try
+        {
+            principal = handler.ValidateToken(token, validationParameters, out securityToken);
+        }
+        catch (Exception ex) when (ex is SecurityTokenException or ArgumentException)
+        {
+            return null;
+        }
 
         if (securityToken is not JwtSecurityToken jwtToken ||
             !jwtToken.Header.Alg.Equals(SecurityAlgorithms.HmacSha256, StringComparison.InvariantCultureIgnoreCase))

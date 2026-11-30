@@ -7,6 +7,8 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   isAuthenticated: boolean;
+  activeOrgId: string | null;
+  setActiveOrgId: (orgId: string | null) => void;
 
   setAuth: (user: AuthUser, accessToken: string, refreshToken: string) => void;
   setTokens: (accessToken: string, refreshToken: string) => void;
@@ -21,6 +23,8 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       refreshToken: null,
       isAuthenticated: false,
+      activeOrgId: null,
+      setActiveOrgId: (orgId) => set({ activeOrgId: orgId }),
 
       setAuth: (user, accessToken, refreshToken) =>
         set({
@@ -28,6 +32,7 @@ export const useAuthStore = create<AuthState>()(
           accessToken,
           refreshToken,
           isAuthenticated: true,
+          activeOrgId: null,
         }),
 
       setTokens: (accessToken, refreshToken) =>
@@ -39,6 +44,7 @@ export const useAuthStore = create<AuthState>()(
           accessToken: null,
           refreshToken: null,
           isAuthenticated: false,
+          activeOrgId: null,
         }),
 
       hasPermission: (permission: string) => {

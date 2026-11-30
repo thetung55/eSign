@@ -13,7 +13,10 @@ ProjectCore.sln
 ├── ProjectCore.Domain              # Entities, Value Objects, Interfaces, Exceptions
 ├── ProjectCore.Application         # Use Cases (Commands/Queries), DTOs, Mappers
 ├── ProjectCore.Infrastructure      # EF Core, Repositories, External Services
-└── ProjectCore.Presentation.API    # Controllers, Middleware, JWT, Request/Response Models
+├── ProjectCore.Presentation.API    # Controllers, Middleware, JWT, Request/Response Models
+└── tests/                          # Unit test projects (xUnit)
+    ├── ProjectCore.Domain.UnitTests
+    └── ProjectCore.Application.UnitTests
 ```
 
 **Quy tắc phụ thuộc (Dependency Rule):**

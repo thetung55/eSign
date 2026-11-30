@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using ProjectCore.Domain.Entities;
 using ProjectCore.Domain.Enums;
+using ProjectCore.Domain.ValueObjects.Role;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -39,6 +40,8 @@ public sealed class RoleConfiguration
     public override void Configure(EntityTypeBuilder<Role> builder)
     {
         base.Configure(builder);
+        builder.Property<Guid>("TenantId");
+        builder.HasKey("TenantId", nameof(Role.Id));
         // ===== TABLE =====
         builder.ToTable("Roles");
         // ===== ID =====
@@ -51,18 +54,14 @@ public sealed class RoleConfiguration
              .HasColumnName("Name")
              .IsRequired()
              .HasMaxLength(100);
-            u.HasIndex(p => p.Value).IsUnique();
+            u.WithOwner().HasForeignKey("TenantId", "RoleId");
+            u.HasIndex("TenantId", nameof(RoleName.Value)).IsUnique();
         });
         // ===== Description =====
         builder.Property(x => x.Description)
                .HasMaxLength(500)
                .IsRequired(false);
 
-        // ===== RELATIONSHIP =====
-        builder.HasMany(x => x.RolePermissions)
-               .WithOne()
-               .HasForeignKey(x => x.RoleId)
-               .OnDelete(DeleteBehavior.Cascade);
     }
 }
 
@@ -190,12 +189,6 @@ public sealed class UserConfiguration
 
         builder.Property(x => x.DateOfBirth)
                .HasColumnType("date");
-
-        // ===== RELATIONSHIP =====
-        builder.HasMany(x => x.UserRoles)
-               .WithOne()
-               .HasForeignKey(x => x.UserId)
-               .OnDelete(DeleteBehavior.Cascade);
 
         // ===== GLOBAL FILTER (OPTIONAL) =====
         builder.HasQueryFilter(x => x.Status == EntityStatus.Active);

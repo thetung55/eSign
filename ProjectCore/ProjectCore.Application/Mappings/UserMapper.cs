@@ -23,7 +23,6 @@ namespace ProjectCore.Application.Mappings
                 DateOfBirth = user.DateOfBirth,
                 Address = user.Address,
                 AvatarUrl = user.Avatar?.Value,
-                RoleIds = user.UserRoles.Select(r => r.RoleId).ToList(),
                 Status = user.Status.ToString(),
                 CreatedBy = user.CreatedBy,
                 CreatedDate = user.CreatedDate,

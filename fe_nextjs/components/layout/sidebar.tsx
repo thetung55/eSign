@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Users, Shield, LayoutDashboard, LogOut } from "lucide-react";
+import { Users, LayoutDashboard, LogOut, Building2, Settings } from "lucide-react";
 import { useAuthStore } from "@/stores/auth-store";
 import { authService } from "@/services/auth.service";
 import { useRouter } from "next/navigation";
@@ -10,7 +10,8 @@ import { useRouter } from "next/navigation";
 const navItems = [
   { href: "/",       label: "Dashboard", icon: LayoutDashboard },
   { href: "/users",  label: "Users",     icon: Users },
-  { href: "/roles",  label: "Roles",     icon: Shield },
+  { href: "/tenants", label: "Tenants", icon: Building2 },
+  { href: "/tenant-admin", label: "Tenant Administration", icon: Settings },
 ];
 
 export function Sidebar() {
@@ -68,7 +69,8 @@ export function Sidebar() {
           Navigation
         </p>
         <ul className="space-y-0.5">
-          {navItems.map((item) => {
+          {navItems.filter((item) => item.href === "/" ||
+            (item.href === "/tenant-admin" ? user?.isTenantAdmin : user?.isSystemAdmin)).map((item) => {
             const isActive =
               item.href === "/"
                 ? pathname === "/"

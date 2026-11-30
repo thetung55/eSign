@@ -23,7 +23,7 @@ public class UserRole : DomainEntity<Guid>
         AssignedBy = assignedBy;
         AssignedAt = DateTime.UtcNow;
     }
-    internal UserRole( Guid userId, Guid roleId, Guid assignedBy)
+    public UserRole(Guid userId, Guid roleId, Guid assignedBy)
     {
         Id = Guid.NewGuid();
         UserId = userId;

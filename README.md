@@ -22,6 +22,7 @@ Hệ thống quản lý người dùng, vai trò và quyền (RBAC) theo **Clean
 - [Chạy local (không Docker)](#chạy-local-không-docker)
 - [Cấu hình môi trường](#cấu-hình-môi-trường)
 - [API](#api)
+- [Unit tests](#unit-tests)
 - [Observability](#observability)
 - [Tài liệu](#tài-liệu)
 - [Quy ước đóng góp](#quy-ước-đóng-góp)
@@ -85,6 +86,9 @@ Chi tiết convention: [PROJECT_RULES.md](./PROJECT_RULES.md).
 │   ├── ProjectCore.Application/
 │   ├── ProjectCore.Infrastructure/
 │   ├── ProjectCore.Presentation.API/
+│   ├── tests/                             # Unit test projects
+│   │   ├── ProjectCore.Domain.UnitTests/
+│   │   └── ProjectCore.Application.UnitTests/
 │   ├── docker-compose.yml
 │   ├── Dockerfile
 │   └── docs/api-spec.md
@@ -255,6 +259,34 @@ Mọi response dùng envelope:
 Chi tiết request/response: [ProjectCore/docs/api-spec.md](./ProjectCore/docs/api-spec.md).
 
 Metrics Prometheus (không cần JWT): `GET /metrics`.
+
+---
+
+## Unit tests
+
+Backend dùng **xUnit**, **FluentAssertions**, **Moq** (Application layer). Test project đặt trong `ProjectCore/tests/`, mirror cấu trúc source:
+
+```text
+ProjectCore/tests/
+├── ProjectCore.Domain.UnitTests/       → Value Objects, Entities, Exceptions
+└── ProjectCore.Application.UnitTests/  → CQRS Handlers (mock repository)
+```
+
+Chạy toàn bộ test:
+
+```bash
+cd ProjectCore
+dotnet test
+```
+
+Chạy theo project:
+
+```bash
+dotnet test tests/ProjectCore.Domain.UnitTests
+dotnet test tests/ProjectCore.Application.UnitTests
+```
+
+Test mẫu hiện có: `Email`, `UserName`, `CreateUserHandler`.
 
 ---
 

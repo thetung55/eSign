@@ -1,7 +1,6 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using ProjectCore.Application.Common.Security;
-using ProjectCore.Application.Interfaces;
 using ProjectCore.Application.Logging;
 using ProjectCore.Domain.Exceptions;
 using ProjectCore.Domain.Interfaces.UserRepository;
@@ -11,18 +10,15 @@ namespace ProjectCore.Application.UseCases.Users.Commands.Login;
 public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginUserResult>
 {
     private readonly IUserRepository _userRepository;
-    private readonly IPermissionQueryRepository _permissionQueryRepository;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ILogger<LoginUserHandler> _logger;
 
     public LoginUserHandler(
         IUserRepository userRepository,
-        IPermissionQueryRepository permissionQueryRepository,
         IPasswordHasher passwordHasher,
         ILogger<LoginUserHandler> logger)
     {
         _userRepository = userRepository;
-        _permissionQueryRepository = permissionQueryRepository;
         _passwordHasher = passwordHasher;
         _logger = logger;
     }
@@ -39,21 +35,15 @@ public sealed class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginUs
             throw new InvalidLoginException();
         }
 
-        var permissions = await _permissionQueryRepository
-            .GetPermissionsByUserIdAsync(user.Id, cancellationToken);
-
-        var permissionList = permissions.Select(p => p.ToString()).ToList();
-
         _logger.LogInformation(LogEvents.AuthLoginSuccess,
-            "Login successful. UserId={UserId} UserName={UserName} PermissionCount={PermissionCount}",
-            user.Id, user.UserName, permissionList.Count);
+            "Credentials validated. UserId={UserId} UserName={UserName}", user.Id, user.UserName);
 
         return new LoginUserResult
         {
             UserId      = user.Id,
             UserName    = user.UserName.ToString(),
             Email       = user.Email.ToString(),
-            Permissions = permissionList
+            IsSystemAdmin = user.IsSystemAdmin,
         };
     }
 }

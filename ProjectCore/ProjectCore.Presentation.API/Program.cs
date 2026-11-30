@@ -129,7 +129,11 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-builder.Services.AddAuthorization();
+builder.Services.AddScoped<TenantRequestContext>();
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("HostAdmin", policy => policy
+        .RequireClaim("is_system_admin", "true")
+        .RequireAssertion(context => !context.User.HasClaim(claim => claim.Type == "tenant_id"))));
 
 // ========== CORS ==========
 var allowedOrigins = builder.Configuration
@@ -182,20 +186,10 @@ builder.Services.AddScoped<IPermissionScanner, ApiPermissionScanner>();
 
 var app = builder.Build();
 
-// ========== Seed Data ==========
-using (var scope = app.Services.CreateScope())
+if (app.Configuration.GetValue<bool>("AdminSeed:RunOnStartup"))
 {
-    var services = scope.ServiceProvider;
-    try
-    {
-        Log.Information("Resolving SeedDataHandler from DI...");
-        var seedDataHandler = services.GetRequiredService<SeedDataHandler>();
-        await seedDataHandler.SeedAsync();
-    }
-    catch (Exception ex)
-    {
-        Log.Fatal(ex, "Seed data FAILED on startup");
-    }
+    await using var scope = app.Services.CreateAsyncScope();
+    await scope.ServiceProvider.GetRequiredService<SeedDataHandler>().SeedAsync();
 }
 
 // ========== Middleware Pipeline ==========
@@ -229,6 +223,21 @@ app.UseMiddleware<ExceptionMiddleware>();
 app.UseCors("NextJs");
 app.UseHttpsRedirection();
 app.UseAuthentication();
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true &&
+        context.Request.Headers.TryGetValue("X-Tenant-Id", out var requested) &&
+        (requested.Count != 1 || !Guid.TryParse(requested[0], out var tenantId) ||
+         !Guid.TryParse(context.User.FindFirst("tenant_id")?.Value, out var tokenTenantId) ||
+         tenantId != tokenTenantId))
+    {
+        context.Response.StatusCode = StatusCodes.Status403Forbidden;
+        return;
+    }
+
+    await next(context);
+});
+app.UseMiddleware<TenantContextMiddleware>();
 app.UseAuthorization();
 
 // ========== Prometheus metrics endpoint ==========

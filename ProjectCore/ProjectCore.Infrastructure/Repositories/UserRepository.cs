@@ -26,7 +26,7 @@ namespace ProjectCore.Infrastructure.Repositories
             CancellationToken cancellationToken)
         {
             return await _context.Users
-                .Include(x => x.UserRoles)
+
                 .FirstOrDefaultAsync(x => x.Id == userId, cancellationToken);
         }
 
@@ -35,7 +35,7 @@ namespace ProjectCore.Infrastructure.Repositories
             CancellationToken cancellationToken)
         {
             return await _context.Users
-                .Include(x => x.UserRoles)
+
                 .FirstOrDefaultAsync(
                     x => x.UserName.Value == userName.Value,
                     cancellationToken);
@@ -46,7 +46,7 @@ namespace ProjectCore.Infrastructure.Repositories
             CancellationToken cancellationToken)
         {
             return await _context.Users
-                .Include(x => x.UserRoles)
+
                 .FirstOrDefaultAsync(
                     x => x.Email.Value == email.Value,
                     cancellationToken);
@@ -72,7 +72,7 @@ namespace ProjectCore.Infrastructure.Repositories
         public Task<User?> GetByUserNameOrEmailAsync(string userNameOrEmail, CancellationToken cancellationToken = default)
         {
             return _context.Users
-                .Include(x => x.UserRoles)
+
                 .FirstOrDefaultAsync(x => x.UserName.Value == userNameOrEmail || x.Email.Value == userNameOrEmail, cancellationToken);
         }
 
@@ -89,7 +89,7 @@ namespace ProjectCore.Infrastructure.Repositories
         public async Task<IEnumerable<User>> GetAllAsync(CancellationToken cancellationToken = default)
         {
             return await _context.Users
-                .Include(x => x.UserRoles)
+
                 .AsNoTracking()
                 .ToListAsync(cancellationToken);
         }
@@ -99,7 +99,7 @@ namespace ProjectCore.Infrastructure.Repositories
      CancellationToken cancellationToken = default)
         {
             IQueryable<User> query = _context.Users
-                .Include(x => x.UserRoles)
+
                 .AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(search.UserName))
@@ -132,12 +132,6 @@ namespace ProjectCore.Infrastructure.Repositories
                 query = query.Where(x => x.UserName.Value.Contains(search.Keyword)
                                       || x.Email.Value.Contains(search.Keyword)
                                       || (x.FullName != null && x.FullName.Value.Contains(search.Keyword)));
-            }
-
-            if (search.RoleId.HasValue)
-            {
-                query = query.Where(x =>
-                    x.UserRoles.Any(ur => ur.RoleId == search.RoleId));
             }
 
             query = ApplySorting(query, search);
