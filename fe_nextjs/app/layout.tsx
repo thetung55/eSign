@@ -23,8 +23,8 @@ const jetbrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ProjectCore — Admin Console",
-  description: "ProjectCore · User & Role Management System",
+  title: "eSign — Admin Console",
+  description: "eSign · User & Role Management System",
 };
 
 export default function RootLayout({

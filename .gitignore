@@ -145,5 +145,6 @@ $RECYCLE.BIN/
 # Misc
 # =============================================
 *.tmp
+!/eSign/eSign.Presentation.API/eSign.Presentation.API.csproj.Backup.tmp
 *.cache
 

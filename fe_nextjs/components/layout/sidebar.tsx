@@ -53,7 +53,7 @@ export function Sidebar() {
             className="text-chalk text-lg leading-none"
             style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
           >
-            ProjectCore
+            eSign
           </span>
         </div>
         <p

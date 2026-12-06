@@ -28,7 +28,7 @@ export function PageLoading() {
           className="text-[11px] uppercase tracking-[0.25em] text-dim animate-pulse-gold"
           style={{ fontFamily: "var(--font-jetbrains)" }}
         >
-          ProjectCore
+          eSign
         </span>
       </div>
     </div>

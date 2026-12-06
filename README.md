@@ -1,4 +1,4 @@
-# ProjectCore — User & Role Management
+# eSign — User & Role Management
 
 Hệ thống quản lý người dùng, vai trò và quyền (RBAC) theo **Clean Architecture**: API ASP.NET Core + UI Next.js.
 
@@ -7,7 +7,7 @@ Hệ thống quản lý người dùng, vai trò và quyền (RBAC) theo **Clean
 [![SQL Server](https://img.shields.io/badge/SQL%20Server-2022-CC2927?logo=microsoftsqlserver&logoColor=white)](https://www.microsoft.com/sql-server)
 [![License](https://img.shields.io/badge/license-private-lightgrey)](#)
 
-**Repo GitHub:** [tungk36dl/dotNetCore_API](https://github.com/tungk36dl/dotNetCore_API)
+**Repo GitHub:** [thetung55/eSign](https://github.com/thetung55/eSign)
 
 ---
 
@@ -81,14 +81,14 @@ Chi tiết convention: [PROJECT_RULES.md](./PROJECT_RULES.md).
 
 ```text
 .
-├── ProjectCore/                 # Solution backend
-│   ├── ProjectCore.Domain/
-│   ├── ProjectCore.Application/
-│   ├── ProjectCore.Infrastructure/
-│   ├── ProjectCore.Presentation.API/
+├── eSign/                                 # Solution backend
+│   ├── eSign.Domain/
+│   ├── eSign.Application/
+│   ├── eSign.Infrastructure/
+│   ├── eSign.Presentation.API/
 │   ├── tests/                             # Unit test projects
-│   │   ├── ProjectCore.Domain.UnitTests/
-│   │   └── ProjectCore.Application.UnitTests/
+│   │   ├── eSign.Domain.UnitTests/
+│   │   └── eSign.Application.UnitTests/
 │   ├── docker-compose.yml
 │   ├── Dockerfile
 │   └── docs/api-spec.md
@@ -110,13 +110,15 @@ Chi tiết convention: [PROJECT_RULES.md](./PROJECT_RULES.md).
 
 ## Chạy nhanh bằng Docker
 
-Khởi động API, SQL Server và stack quan sát từ thư mục `ProjectCore`:
+Khởi động API, SQL Server và stack quan sát từ thư mục `eSign`:
 
 ```bash
-git clone https://github.com/tungk36dl/dotNetCore_API.git
-cd dotNetCore_API/ProjectCore
-docker compose up --build
+git clone https://github.com/thetung55/eSign.git
+cd eSign
+docker compose -f eSign/docker-compose.yml up --build
 ```
+
+Docker Compose dùng tên dự án mặc định `esign`. Để dùng lại các volume hiện có, chạy Compose với `--project-name` và tên dự án Compose đã dùng khi tạo các volume đó.
 
 | Dịch vụ | URL |
 |---------|-----|
@@ -155,7 +157,7 @@ Tạo database (ví dụ `office_games`) trên SQL Server. Cập nhật connecti
 Lần đầu clone, tạo file cấu hình local từ template:
 
 ```bash
-cd ProjectCore/ProjectCore.Presentation.API
+cd eSign/eSign.Presentation.API
 cp appsettings.example.json appsettings.json
 cp appsettings.Development.example.json appsettings.Development.json
 # Production (Docker / deploy): cp appsettings.Production.example.json appsettings.Production.json
@@ -166,9 +168,9 @@ EF Core sẽ migrate / seed khi API khởi động (xem `Program.cs`).
 ### 2. Backend
 
 ```bash
-cd ProjectCore
-dotnet restore ProjectCore.sln
-dotnet run --project ProjectCore.Presentation.API --launch-profile http
+cd eSign
+dotnet restore eSign.sln
+dotnet run --project eSign.Presentation.API --launch-profile http
 ```
 
 API: http://localhost:5036 — Swagger: http://localhost:5036/swagger
@@ -256,7 +258,7 @@ Mọi response dùng envelope:
 | Roles | GET/PUT/DELETE | `/api/roles/{id}` |
 | Permissions | POST | `/api/permissions/scan` |
 
-Chi tiết request/response: [ProjectCore/docs/api-spec.md](./ProjectCore/docs/api-spec.md).
+Chi tiết request/response: [eSign/docs/api-spec.md](./eSign/docs/api-spec.md).
 
 Metrics Prometheus (không cần JWT): `GET /metrics`.
 
@@ -264,26 +266,26 @@ Metrics Prometheus (không cần JWT): `GET /metrics`.
 
 ## Unit tests
 
-Backend dùng **xUnit**, **FluentAssertions**, **Moq** (Application layer). Test project đặt trong `ProjectCore/tests/`, mirror cấu trúc source:
+Backend dùng **xUnit**, **FluentAssertions**, **Moq** (Application layer). Test project đặt trong `eSign/tests/`, mirror cấu trúc source:
 
 ```text
-ProjectCore/tests/
-├── ProjectCore.Domain.UnitTests/       → Value Objects, Entities, Exceptions
-└── ProjectCore.Application.UnitTests/  → CQRS Handlers (mock repository)
+eSign/tests/
+├── eSign.Domain.UnitTests/       → Value Objects, Entities, Exceptions
+└── eSign.Application.UnitTests/  → CQRS Handlers (mock repository)
 ```
 
 Chạy toàn bộ test:
 
 ```bash
-cd ProjectCore
+cd eSign
 dotnet test
 ```
 
 Chạy theo project:
 
 ```bash
-dotnet test tests/ProjectCore.Domain.UnitTests
-dotnet test tests/ProjectCore.Application.UnitTests
+dotnet test tests/eSign.Domain.UnitTests
+dotnet test tests/eSign.Application.UnitTests
 ```
 
 Test mẫu hiện có: `Email`, `UserName`, `CreateUserHandler`.
@@ -292,7 +294,7 @@ Test mẫu hiện có: `Email`, `UserName`, `CreateUserHandler`.
 
 ## Observability
 
-Khi chạy `docker compose` trong `ProjectCore`:
+Khi chạy `docker compose` trong `eSign`:
 
 | Công cụ | Vai trò | Port host |
 |---------|---------|-----------|
@@ -310,8 +312,8 @@ Grafana Compose bật anonymous Admin để dev nhanh — **không dùng cấu h
 | File | Nội dung |
 |------|----------|
 | [PROJECT_RULES.md](./PROJECT_RULES.md) | Convention naming, folder, BE + FE |
-| [ProjectCore/CLAUDE.md](./ProjectCore/CLAUDE.md) | Quy tắc solution backend |
-| [ProjectCore/docs/api-spec.md](./ProjectCore/docs/api-spec.md) | Đặc tả API |
+| [eSign/CLAUDE.md](./eSign/CLAUDE.md) | Quy tắc solution backend |
+| [eSign/docs/api-spec.md](./eSign/docs/api-spec.md) | Đặc tả API |
 | [fe_nextjs/README.md](./fe_nextjs/README.md) | Ghi chú frontend |
 
 ---
@@ -323,7 +325,7 @@ Grafana Compose bật anonymous Admin để dev nhanh — **không dùng cấu h
 3. Không đưa mật khẩu, connection string, JWT secret vào commit.
 4. Frontend: service layer (`services/`) gọi API; không gọi Axios trực tiếp từ page nếu đã có pattern hiện tại.
 
-Issue / Pull Request trên GitHub: [tungk36dl/dotNetCore_API](https://github.com/tungk36dl/dotNetCore_API).
+Issue / Pull Request trên GitHub: [thetung55/eSign](https://github.com/thetung55/eSign).
 
 ---
 

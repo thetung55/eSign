@@ -1,6 +1,6 @@
-# Frontend — ProjectCore
+# Frontend — eSign
 
-UI quản lý user / role cho [ProjectCore API](https://github.com/tungk36dl/dotNetCore_API). Stack: **Next.js 16** (App Router), React 19, TypeScript, Tailwind CSS 4, Zustand, Axios.
+UI quản lý user / role cho [eSign API](https://github.com/thetung55/eSign). Stack: **Next.js 16** (App Router), React 19, TypeScript, Tailwind CSS 4, Zustand, Axios.
 
 Hướng dẫn clone toàn bộ repo, Docker và API: [README gốc](../README.md).
 

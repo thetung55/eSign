@@ -9,14 +9,14 @@
 ### 1.1 Backend - Clean Architecture (.NET 9)
 
 ```
-ProjectCore.sln
-├── ProjectCore.Domain              # Entities, Value Objects, Interfaces, Exceptions
-├── ProjectCore.Application         # Use Cases (Commands/Queries), DTOs, Mappers
-├── ProjectCore.Infrastructure      # EF Core, Repositories, External Services
-├── ProjectCore.Presentation.API    # Controllers, Middleware, JWT, Request/Response Models
+eSign.sln
+├── eSign.Domain              # Entities, Value Objects, Interfaces, Exceptions
+├── eSign.Application         # Use Cases (Commands/Queries), DTOs, Mappers
+├── eSign.Infrastructure      # EF Core, Repositories, External Services
+├── eSign.Presentation.API    # Controllers, Middleware, JWT, Request/Response Models
 └── tests/                          # Unit test projects (xUnit)
-    ├── ProjectCore.Domain.UnitTests
-    └── ProjectCore.Application.UnitTests
+    ├── eSign.Domain.UnitTests
+    └── eSign.Application.UnitTests
 ```
 
 **Quy tắc phụ thuộc (Dependency Rule):**
@@ -55,7 +55,7 @@ fe_nextjs/
 ### 2.1 BE - Domain Layer
 
 ```
-ProjectCore.Domain/
+eSign.Domain/
 ├── Entities/               # Domain entities (User, Role, Permission, UserRole, RolePermission)
 ├── ValueObjects/           # Immutable value objects (Email, UserName, PermissionCode,...)
 │   ├── User/               # Value objects thuộc về User (Email, UserName, FullName,...)
@@ -72,7 +72,7 @@ ProjectCore.Domain/
 ### 2.2 BE - Application Layer
 
 ```
-ProjectCore.Application/
+eSign.Application/
 ├── UseCases/               # Tổ chức theo Entity → Action → Command/Query
 │   ├── Users/
 │   │   ├── Commands/       # Create, Update, Delete, Login
@@ -101,7 +101,7 @@ ProjectCore.Application/
 ### 2.3 BE - Infrastructure Layer
 
 ```
-ProjectCore.Infrastructure/
+eSign.Infrastructure/
 ├── Persistence/            # EF Core DbContext, EntityConfigurations, UnitOfWork
 ├── Repositories/           # Repository implementations
 ├── Configuration/          # AdminSeedConfig, AdminRoleSeedConfig
@@ -113,7 +113,7 @@ ProjectCore.Infrastructure/
 ### 2.4 BE - Presentation.API Layer
 
 ```
-ProjectCore.Presentation.API/
+eSign.Presentation.API/
 ├── Controllers/            # API controllers
 ├── Models/
 │   ├── Requests/           # Request DTOs (CreateUserRequest, LoginRequest,...)
@@ -153,7 +153,7 @@ app/
 
 | Loại | Quy tắc | Ví dụ |
 |------|---------|-------|
-| Project | `ProjectCore.[Layer]` | `ProjectCore.Domain` |
+| Project | `eSign.[Layer]` | `eSign.Domain` |
 | Entity | PascalCase, số ít | `User`, `Role`, `Permission` |
 | Value Object | `sealed record`, PascalCase | `Email`, `UserName`, `PermissionCode` |
 | Interface | `I` + PascalCase | `IUserRepository`, `IUnitOfWork` |
@@ -379,8 +379,8 @@ Payload: {
   email:      email,
   permission: ["USERS.CREATE", "ROLES.UPDATE", ...],  // multiple claims
   exp:        expiration (15 minutes),
-  iss:        "ProjectCore.API",
-  aud:        "ProjectCore.Client"
+  iss:        "eSign.API",
+  aud:        "eSign.Client"
 }
 ```
 

@@ -97,7 +97,7 @@ function LoginForm_() {
         {/* Top label */}
         <div className="relative z-10">
           <span className="text-[10px] uppercase tracking-[0.25em] text-gold">
-            ProjectCore
+            eSign
           </span>
         </div>
 
@@ -149,7 +149,7 @@ function LoginForm_() {
               className="text-chalk text-lg"
               style={{ fontFamily: "var(--font-cormorant)", fontWeight: 600 }}
             >
-              ProjectCore
+              eSign
             </span>
           </div>
 
@@ -226,7 +226,7 @@ function LoginForm_() {
             className="mt-10 text-[10px] text-ash text-center tracking-widest uppercase"
             style={{ fontFamily: "var(--font-jetbrains)" }}
           >
-            ProjectCore · Secure Access
+            eSign · Secure Access
           </p>
         </div>
       </div>
